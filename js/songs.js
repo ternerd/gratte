@@ -1832,6 +1832,1057 @@ export const SONGS = [
   ]
  },
  {
+  "id": "someone-you-loved",
+  "cat": "tt",
+  "title": "Someone You Loved",
+  "artist": "Lewis Capaldi",
+  "level": 2,
+  "bpm": 110,
+  "capo": 1,
+  "beats": 4,
+  "sub": 2,
+  "pattern": "DUDUDUDU",
+  "tip": "Capo case 1. C G Am F, un accord par mesure, presque toute la chanson.",
+  "source": "https://tabs.ultimate-guitar.com/tab/lewis-capaldi/someone-you-loved-chords-2512737",
+  "notes": "grille vérifiée",
+  "sections": [
+   {
+    "name": "Intro",
+    "bars": [
+     "C",
+     "G",
+     "Am",
+     "F"
+    ]
+   },
+   {
+    "name": "Couplet 1",
+    "bars": [
+     "C",
+     "G",
+     "Am",
+     "F",
+     "C",
+     "G",
+     "Am",
+     "F",
+     "C",
+     "G",
+     "Am",
+     "F",
+     "C",
+     "G",
+     "Am",
+     "F"
+    ]
+   },
+   {
+    "name": "Refrain",
+    "bars": [
+     "C",
+     "G",
+     "Am",
+     "F",
+     "C",
+     "G",
+     "Am",
+     "F"
+    ]
+   },
+   {
+    "name": "Couplet 2",
+    "bars": [
+     "C",
+     "G",
+     "Am",
+     "F",
+     "C",
+     "G",
+     "Am",
+     "F",
+     "C",
+     "G",
+     "Am",
+     "F",
+     "C",
+     "G",
+     "Am",
+     "F"
+    ]
+   },
+   {
+    "name": "Refrain",
+    "bars": [
+     "C",
+     "G",
+     "Am",
+     "F",
+     "C",
+     "G",
+     "Am",
+     "F"
+    ]
+   },
+   {
+    "name": "Pont",
+    "bars": [
+     "Dm",
+     "Am",
+     "G",
+     "G",
+     "Dm7",
+     "Am7",
+     "G",
+     "G"
+    ]
+   },
+   {
+    "name": "Refrain",
+    "bars": [
+     "C",
+     "G",
+     "Am",
+     "F",
+     "C",
+     "G",
+     "Am",
+     "F"
+    ]
+   },
+   {
+    "name": "Refrain",
+    "bars": [
+     "C",
+     "G",
+     "Am",
+     "F",
+     "C",
+     "G",
+     "Am",
+     "F"
+    ]
+   },
+   {
+    "name": "Outro",
+    "bars": [
+     "C",
+     "G",
+     "Am",
+     "F",
+     "C"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "riptide",
+  "cat": "tt",
+  "title": "Riptide",
+  "artist": "Vance Joy",
+  "level": 1,
+  "bpm": 102,
+  "capo": 1,
+  "beats": 4,
+  "sub": 2,
+  "pattern": "D-DU-UDU",
+  "tip": "Capo case 1. Am et G partagent une mesure, puis C une mesure entière.",
+  "source": "https://tabs.ultimate-guitar.com/tab/vance-joy/riptide-chords-1237247",
+  "notes": "grille vérifiée",
+  "sections": [
+   {
+    "name": "Intro",
+    "bars": [
+     "Am G",
+     "C",
+     "Am G",
+     "C"
+    ]
+   },
+   {
+    "name": "Couplet 1",
+    "bars": [
+     "Am G",
+     "C",
+     "Am G",
+     "C",
+     "Am G",
+     "C",
+     "Am G",
+     "C"
+    ]
+   },
+   {
+    "name": "Pré-refrain",
+    "bars": [
+     "Am G",
+     "C",
+     "Am G",
+     "C"
+    ]
+   },
+   {
+    "name": "Refrain",
+    "bars": [
+     "Am G",
+     "C",
+     "Am G",
+     "C",
+     "Am G",
+     "C",
+     "Am G",
+     "C"
+    ]
+   },
+   {
+    "name": "Couplet 2",
+    "bars": [
+     "Am G",
+     "C",
+     "Am G",
+     "C",
+     "Am G",
+     "C",
+     "Am G",
+     "C"
+    ]
+   },
+   {
+    "name": "Pré-refrain",
+    "bars": [
+     "Am G",
+     "C",
+     "Am G",
+     "C"
+    ]
+   },
+   {
+    "name": "Refrain",
+    "bars": [
+     "Am G",
+     "C",
+     "Am G",
+     "C",
+     "Am G",
+     "C",
+     "Am G",
+     "C"
+    ]
+   },
+   {
+    "name": "Interlude",
+    "bars": [
+     "C",
+     "C"
+    ]
+   },
+   {
+    "name": "Pont",
+    "bars": [
+     "Am",
+     "G",
+     "C",
+     "Fmaj7",
+     "Am",
+     "G",
+     "C",
+     "Fmaj7",
+     "Am G",
+     "C",
+     "Am G",
+     "C"
+    ]
+   },
+   {
+    "name": "Refrain",
+    "bars": [
+     "Am G",
+     "C",
+     "Am G",
+     "C",
+     "Am G",
+     "C",
+     "Am G",
+     "C",
+     "Am G",
+     "C",
+     "Am G",
+     "C",
+     "Am G",
+     "C",
+     "Am G",
+     "C",
+     "Am G",
+     "C",
+     "Am G",
+     "C",
+     "Am G",
+     "C",
+     "Am G",
+     "C",
+     "Am G",
+     "C"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "perfect",
+  "cat": "tt",
+  "title": "Perfect",
+  "artist": "Ed Sheeran",
+  "level": 2,
+  "bpm": 63,
+  "capo": 1,
+  "beats": 2,
+  "sub": 3,
+  "pattern": "DDDDDD",
+  "tip": "Capo case 1. Ternaire lent : 6 coups vers le bas par mesure.",
+  "source": "https://tabs.ultimate-guitar.com/tab/ed-sheeran/perfect-chords-1956589",
+  "notes": "durées des mesures estimées",
+  "sections": [
+   {
+    "name": "Intro",
+    "bars": [
+     "G",
+     "G",
+     "G",
+     "G"
+    ]
+   },
+   {
+    "name": "Couplet 1",
+    "bars": [
+     "G",
+     "G",
+     "Em",
+     "Em",
+     "C",
+     "C",
+     "D",
+     "D",
+     "G",
+     "G",
+     "Em",
+     "Em",
+     "C",
+     "C",
+     "D",
+     "D"
+    ]
+   },
+   {
+    "name": "Pré-refrain",
+    "bars": [
+     "G",
+     "G",
+     "Em",
+     "Em",
+     "C",
+     "C",
+     "G",
+     "D",
+     "G",
+     "G",
+     "Em",
+     "Em",
+     "C",
+     "C",
+     "D",
+     "D"
+    ]
+   },
+   {
+    "name": "Refrain",
+    "bars": [
+     "Em",
+     "C",
+     "G",
+     "D",
+     "Em",
+     "C",
+     "G",
+     "D",
+     "Em",
+     "C",
+     "G",
+     "D",
+     "Em",
+     "C",
+     "G",
+     "D",
+     "G D/F#",
+     "Em D",
+     "C",
+     "D"
+    ]
+   },
+   {
+    "name": "Couplet 2",
+    "bars": [
+     "G",
+     "G",
+     "Em",
+     "Em",
+     "C",
+     "C",
+     "D",
+     "D",
+     "G",
+     "G",
+     "Em",
+     "Em",
+     "C",
+     "C",
+     "D",
+     "D"
+    ]
+   },
+   {
+    "name": "Pré-refrain",
+    "bars": [
+     "G",
+     "G",
+     "Em",
+     "Em",
+     "C",
+     "C",
+     "G",
+     "D",
+     "G",
+     "G",
+     "Em",
+     "Em",
+     "C",
+     "C",
+     "D",
+     "D"
+    ]
+   },
+   {
+    "name": "Refrain",
+    "bars": [
+     "Em",
+     "C",
+     "G",
+     "D",
+     "Em",
+     "C",
+     "G",
+     "D",
+     "Em",
+     "C",
+     "G",
+     "D",
+     "Em",
+     "C",
+     "G",
+     "D"
+    ]
+   },
+   {
+    "name": "Interlude",
+    "bars": [
+     "G",
+     "G",
+     "Em",
+     "Em",
+     "C",
+     "C",
+     "D",
+     "D"
+    ]
+   },
+   {
+    "name": "Refrain",
+    "bars": [
+     "Em",
+     "C",
+     "G",
+     "D",
+     "Em",
+     "C",
+     "G",
+     "D",
+     "Em",
+     "C",
+     "G",
+     "D",
+     "Em",
+     "C",
+     "G",
+     "D"
+    ]
+   },
+   {
+    "name": "Outro",
+    "bars": [
+     "G/B",
+     "C",
+     "Dsus4",
+     "D",
+     "G D/F#",
+     "Em D",
+     "C",
+     "D",
+     "G",
+     "G",
+     "G",
+     "G"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "another-love",
+  "cat": "tt",
+  "title": "Another Love",
+  "artist": "Tom Odell",
+  "level": 2,
+  "bpm": 123,
+  "capo": 0,
+  "beats": 4,
+  "sub": 2,
+  "pattern": "D-DU-UDU",
+  "tip": "Sans capo. Em Am | Em | Bm | C : la boucle de base.",
+  "source": "https://tabs.ultimate-guitar.com/tab/tom-odell/another-love-chords-1198980",
+  "notes": "durées des mesures estimées",
+  "sections": [
+   {
+    "name": "Intro",
+    "bars": [
+     "Em",
+     "G C",
+     "Em",
+     "Bm",
+     "C",
+     "Em Am",
+     "Em",
+     "Bm",
+     "C",
+     "C",
+     "C"
+    ]
+   },
+   {
+    "name": "Couplet 1",
+    "bars": [
+     "Em Am",
+     "Em",
+     "Bm",
+     "C",
+     "Em Am",
+     "Em",
+     "Bm",
+     "C",
+     "C",
+     "C",
+     "Em Am",
+     "Em",
+     "Bm",
+     "C",
+     "Em Am",
+     "Em",
+     "Bm",
+     "C",
+     "C",
+     "C"
+    ]
+   },
+   {
+    "name": "Refrain",
+    "bars": [
+     "G",
+     "Em",
+     "Bm",
+     "C",
+     "G",
+     "Em",
+     "Bm",
+     "C",
+     "G",
+     "Em",
+     "Bm",
+     "C",
+     "G",
+     "Em",
+     "Bm",
+     "Em"
+    ]
+   },
+   {
+    "name": "Interlude",
+    "bars": [
+     "G C",
+     "Em",
+     "Bm",
+     "C D",
+     "Em Am",
+     "Em",
+     "Bm",
+     "C",
+     "C",
+     "C"
+    ]
+   },
+   {
+    "name": "Couplet 2",
+    "bars": [
+     "Em Am",
+     "Em",
+     "Bm",
+     "C D",
+     "Em Am",
+     "Em",
+     "Bm",
+     "C D",
+     "Em Am",
+     "Em",
+     "Bm",
+     "C D",
+     "Em Am",
+     "Em",
+     "Bm",
+     "C"
+    ]
+   },
+   {
+    "name": "Refrain",
+    "bars": [
+     "G",
+     "Em",
+     "Bm",
+     "C",
+     "G",
+     "Em",
+     "Bm",
+     "C",
+     "G",
+     "Em",
+     "Bm",
+     "C",
+     "G",
+     "Em",
+     "Bm",
+     "C D"
+    ]
+   },
+   {
+    "name": "Interlude",
+    "bars": [
+     "Em Am",
+     "Em",
+     "Bm",
+     "C D",
+     "Em Am",
+     "Em",
+     "Bm",
+     "C D"
+    ]
+   },
+   {
+    "name": "Couplet 3",
+    "bars": [
+     "Em Am",
+     "Em",
+     "Bm",
+     "C",
+     "Em Am",
+     "Em",
+     "Bm",
+     "C"
+    ]
+   },
+   {
+    "name": "Refrain",
+    "bars": [
+     "G",
+     "Em",
+     "Bm",
+     "C",
+     "G",
+     "Em",
+     "Bm",
+     "C",
+     "G",
+     "Em",
+     "Bm",
+     "C",
+     "G",
+     "Em",
+     "Bm"
+    ]
+   },
+   {
+    "name": "Outro",
+    "bars": [
+     "Bm",
+     "Bm",
+     "Bm",
+     "Bm"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "die-with-a-smile",
+  "cat": "tt",
+  "title": "Die With A Smile",
+  "artist": "Lady Gaga & Bruno Mars",
+  "level": 3,
+  "bpm": 53,
+  "capo": 0,
+  "beats": 2,
+  "sub": 3,
+  "pattern": "D-DUDU",
+  "tip": "Sans capo, accords jazzy (maj7, m7). Valse lente en 6/8.",
+  "source": "https://tabs.ultimate-guitar.com/tab/lady-gaga/die-with-a-smile-chords-5389398",
+  "notes": "grille vérifiée",
+  "sections": [
+   {
+    "name": "Intro",
+    "bars": [
+     "Amaj7",
+     "Amaj7",
+     "Dmaj7",
+     "Dmaj7"
+    ]
+   },
+   {
+    "name": "Couplet 1",
+    "bars": [
+     "Amaj7",
+     "Amaj7",
+     "Dmaj7",
+     "Dmaj7",
+     "Amaj7",
+     "Amaj7",
+     "Dmaj7",
+     "Dmaj7",
+     "Dmaj7",
+     "Dmaj7"
+    ]
+   },
+   {
+    "name": "Pré-refrain",
+    "bars": [
+     "Amaj7",
+     "Amaj7",
+     "C#m7",
+     "C#m7",
+     "F#sus4",
+     "F#"
+    ]
+   },
+   {
+    "name": "Refrain",
+    "bars": [
+     "Bm7",
+     "Bm7/E",
+     "C#m7",
+     "F#m",
+     "Bm7",
+     "Bm7/E",
+     "C#m7",
+     "F#m",
+     "Bm7",
+     "Bm7/E",
+     "A E/G#",
+     "F#m C#m7",
+     "Bm7",
+     "E9sus4",
+     "Amaj7",
+     "Amaj7",
+     "Dmaj7",
+     "Dmaj7"
+    ]
+   },
+   {
+    "name": "Couplet 2",
+    "bars": [
+     "Amaj7",
+     "Amaj7",
+     "Dmaj7",
+     "Dmaj7",
+     "Amaj7",
+     "Amaj7",
+     "Dmaj7",
+     "Dmaj7",
+     "Dmaj7",
+     "Dmaj7"
+    ]
+   },
+   {
+    "name": "Pré-refrain",
+    "bars": [
+     "Amaj7",
+     "Amaj7",
+     "C#m7",
+     "C#m7",
+     "F#sus4",
+     "F#"
+    ]
+   },
+   {
+    "name": "Refrain",
+    "bars": [
+     "Bm7",
+     "Bm7/E",
+     "C#m7",
+     "F#m",
+     "Bm7",
+     "Bm7/E",
+     "C#m7",
+     "F#m",
+     "Bm7",
+     "Bm7/E",
+     "A E/G#",
+     "F#m C#m7",
+     "Bm7",
+     "E9sus4",
+     "Bm",
+     "Bm/E"
+    ]
+   },
+   {
+    "name": "Pont",
+    "bars": [
+     "C#m7",
+     "F#m",
+     "Bm7",
+     "Bm7/E",
+     "C#m7",
+     "F#m"
+    ]
+   },
+   {
+    "name": "Solo",
+    "bars": [
+     "Bm9",
+     "E13",
+     "C#m7",
+     "F#m",
+     "Bm9",
+     "E13",
+     "C#m7",
+     "F#m"
+    ]
+   },
+   {
+    "name": "Refrain",
+    "bars": [
+     "Bm7",
+     "Bm7/E",
+     "C#m7",
+     "F#m",
+     "Bm7",
+     "Bm7/E",
+     "C#m7",
+     "F#m",
+     "Bm7",
+     "Bm7/E",
+     "A E/G#",
+     "F#m C#m7",
+     "Bm7",
+     "C#7",
+     "F#m",
+     "B7",
+     "Bm7",
+     "E9sus4",
+     "Amaj7",
+     "Amaj7",
+     "Dmaj7",
+     "Dmaj7"
+    ]
+   },
+   {
+    "name": "Outro",
+    "bars": [
+     "Amaj7",
+     "Amaj7",
+     "Amaj7",
+     "Amaj7"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "sweater-weather",
+  "cat": "tt",
+  "title": "Sweater Weather",
+  "artist": "The Neighbourhood",
+  "level": 2,
+  "bpm": 124,
+  "capo": 3,
+  "beats": 4,
+  "sub": 2,
+  "pattern": "D-DU-UDU",
+  "tip": "Capo case 3. C Am Em G en boucle, un par mesure.",
+  "source": "https://tabs.ultimate-guitar.com/tab/the-neighbourhood/sweater-weather-chords-1447523",
+  "notes": "grille vérifiée",
+  "sections": [
+   {
+    "name": "Couplet 1",
+    "bars": [
+     "C",
+     "Am",
+     "Em",
+     "G",
+     "C",
+     "Am",
+     "Em",
+     "G",
+     "C",
+     "Am",
+     "Em",
+     "G",
+     "C",
+     "Am",
+     "Em",
+     "G"
+    ]
+   },
+   {
+    "name": "Pré-refrain",
+    "bars": [
+     "C",
+     "Am",
+     "Em",
+     "G",
+     "C",
+     "Am",
+     "Em",
+     "G"
+    ]
+   },
+   {
+    "name": "Refrain",
+    "bars": [
+     "C",
+     "Am",
+     "Em",
+     "G",
+     "C",
+     "Am",
+     "Em",
+     "G"
+    ]
+   },
+   {
+    "name": "Couplet 2",
+    "bars": [
+     "C",
+     "Am",
+     "Em",
+     "G",
+     "C",
+     "Am",
+     "Em",
+     "G",
+     "C",
+     "Am",
+     "Em",
+     "G"
+    ]
+   },
+   {
+    "name": "Pré-refrain",
+    "bars": [
+     "C",
+     "Am",
+     "Em",
+     "G",
+     "C",
+     "Am",
+     "Em",
+     "G"
+    ]
+   },
+   {
+    "name": "Refrain",
+    "bars": [
+     "C",
+     "Am",
+     "Em",
+     "G",
+     "C",
+     "Am",
+     "Em",
+     "G",
+     "C",
+     "Am",
+     "Em",
+     "G",
+     "C",
+     "Am",
+     "Em",
+     "G",
+     "D",
+     "D"
+    ]
+   },
+   {
+    "name": "Pont",
+    "bars": [
+     "Am",
+     "G",
+     "D",
+     "D",
+     "Am",
+     "G",
+     "D",
+     "D",
+     "Am",
+     "G",
+     "D",
+     "D",
+     "Am",
+     "G",
+     "D",
+     "D",
+     "Am",
+     "G",
+     "D",
+     "D",
+     "Am",
+     "G",
+     "D",
+     "D"
+    ]
+   },
+   {
+    "name": "Refrain",
+    "bars": [
+     "C",
+     "Am",
+     "Em",
+     "G",
+     "C",
+     "Am",
+     "Em",
+     "G",
+     "C",
+     "Am",
+     "Em",
+     "G",
+     "C",
+     "Am",
+     "Em",
+     "G"
+    ]
+   },
+   {
+    "name": "Outro",
+    "bars": [
+     "C",
+     "Am",
+     "Em",
+     "G",
+     "G"
+    ]
+   }
+  ]
+ },
+ {
   "id": "let-her-go",
   "cat": "tt",
   "title": "Let Her Go",
