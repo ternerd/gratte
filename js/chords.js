@@ -1,0 +1,196 @@
+// Formes d'accords. Cordes de la plus grave (Mi grave, à gauche) à la plus aiguë (mi aigu, à droite).
+// frets : 'x' = ne pas jouer, '0' = corde à vide, sinon numéro de case.
+// fingers : 1 index, 2 majeur, 3 annulaire, 4 auriculaire.
+const OPEN = {
+  C:      { frets: 'x32010', fingers: 'x32010' },
+  D:      { frets: 'xx0232', fingers: 'xx0132' },
+  E:      { frets: '022100', fingers: '023100' },
+  F:      { frets: '133211', fingers: '134211', barre: 1 },
+  G:      { frets: '320003', fingers: '210003' },
+  A:      { frets: 'x02220', fingers: 'x01230' },
+  B:      { frets: 'x24442', fingers: 'x13331', barre: 2 },
+  Am:     { frets: 'x02210', fingers: 'x02310' },
+  Bm:     { frets: 'x24432', fingers: 'x13421', barre: 2 },
+  Cm:     { frets: 'x35543', fingers: 'x13421', barre: 3 },
+  Dm:     { frets: 'xx0231', fingers: 'xx0231' },
+  Em:     { frets: '022000', fingers: '023000' },
+  Fm:     { frets: '133111', fingers: '134111', barre: 1 },
+  Gm:     { frets: '355333', fingers: '134111', barre: 3 },
+  'F#m':  { frets: '244222', fingers: '134111', barre: 2 },
+  'C#m':  { frets: 'x46654', fingers: 'x13421', barre: 4 },
+  'A#':   { frets: 'x13331', fingers: 'x13331', barre: 1 },
+  A7:     { frets: 'x02020', fingers: 'x02030' },
+  B7:     { frets: 'x21202', fingers: 'x21304' },
+  C7:     { frets: 'x32310', fingers: 'x32410' },
+  D7:     { frets: 'xx0212', fingers: 'xx0213' },
+  E7:     { frets: '020100', fingers: '020100' },
+  G7:     { frets: '320001', fingers: '320001' },
+  Em7:    { frets: '022033', fingers: '012034' },
+  Am7:    { frets: 'x02010', fingers: 'x02010' },
+  Dm7:    { frets: 'xx0211', fingers: 'xx0211' },
+  Gm7:    { frets: '353333', fingers: '131111', barre: 3 },
+  Cmaj7:  { frets: 'x32000', fingers: 'x32000' },
+  Fmaj7:  { frets: 'xx3210', fingers: 'xx3210' },
+  Gmaj7:  { frets: '320002', fingers: '320001' },
+  Dsus4:  { frets: 'xx0233', fingers: 'xx0134' },
+  Dsus2:  { frets: 'xx0230', fingers: 'xx0130' },
+  Asus4:  { frets: 'x02230', fingers: 'x01230' },
+  Asus2:  { frets: 'x02200', fingers: 'x01200' },
+  A7sus4: { frets: 'x02033', fingers: 'x01034' },
+  Bm7b5:  { frets: 'x2323x', fingers: 'x1324x' },
+  Bm7:    { frets: 'x20202', fingers: 'x20304' },
+  'F#m7': { frets: '242222', fingers: '131111', barre: 2 },
+  C5:     { frets: 'x355xx', fingers: 'x134xx' },
+  E5:     { frets: '022xxx', fingers: '012xxx' },
+  A5:     { frets: 'x022xx', fingers: 'x012xx' },
+  D5:     { frets: 'xx023x', fingers: 'xx013x' },
+  G5:     { frets: '355xxx', fingers: '134xxx' },
+};
+
+const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const FLAT = { Db: 'C#', Eb: 'D#', Gb: 'F#', Ab: 'G#', Bb: 'A#', Cb: 'B', Fb: 'E', 'E#': 'F', 'B#': 'C' };
+const FR = { DO: 'C', RE: 'D', 'RÉ': 'D', MI: 'E', FA: 'F', SOL: 'G', LA: 'A', SI: 'B' };
+
+// Formes « barrées » calculées pour tout accord absent de la liste.
+const E_SHAPE = {
+  '':     ['022100', '134211'], m: ['022000', '134111'], 7: ['020100', '131211'],
+  m7:     ['020000', '131111'], sus4: ['022200', '123411'], 5: ['022xxx', '134xxx'],
+  maj7:   ['021100', '142311'],
+};
+const A_SHAPE = {
+  '':     ['x02220', 'x12341'], m: ['x02210', 'x13421'], 7: ['x02020', 'x13141'],
+  m7:     ['x02010', 'x13121'], maj7: ['x02120', 'x13241'], sus4: ['x02230', 'x12341'],
+  sus2:   ['x02200', 'x13411'], 5: ['x022xx', 'x134xx'], m7b5: ['x0101x', 'x1213x'],
+  dim:    ['x0121x', 'x1243x'], 6: ['x02222', 'x13333'], add9: ['x02200', 'x13411'],
+  9: ['x02020', 'x13141'],
+};
+
+const QUAL_ALIAS = { min: 'm', mi: 'm', '-': 'm', maj: '', M: '', M7: 'maj7', 'Δ': 'maj7', 'ø': 'm7b5', sus: 'sus4', m9: 'm7', maj9: 'maj7', m6: 'm', 11: '7', 13: '7', 'add2': 'add9', 2: 'sus2', aug: '' };
+
+export const CHORD_RE = /^(Do|Ré|Re|Mi|Fa|Sol|La|Si|[A-G])(#|b)?(m7b5|maj7|maj9|min|maj|sus4|sus2|sus|add9|add2|dim7|dim|aug|m9|m7|m6|m|M7|M|7sus4|7|9|6|5|11|13|2|-|ø|Δ)?(\/[A-G](#|b)?)?$/;
+
+// Renvoie { root, qual } normalisés, ou null si ce n'est pas un accord.
+export function parseChord(name) {
+  const s = name.trim().replace('♯', '#').replace('♭', 'b');
+  const m = s.match(CHORD_RE);
+  if (!m) return null;
+  let root = m[1];
+  const upper = root.toUpperCase();
+  if (FR[upper]) root = FR[upper];
+  else root = upper;
+  if (m[2]) root += m[2];
+  if (FLAT[root]) root = FLAT[root];
+  let qual = m[3] || '';
+  if (QUAL_ALIAS[qual] !== undefined) qual = QUAL_ALIAS[qual];
+  if (qual === 'dim7') qual = 'dim';
+  return { root, qual };
+}
+
+export function normalize(name) {
+  const p = parseChord(name);
+  return p ? p.root + p.qual : name;
+}
+
+function fromShape(tpl, fingerTpl, fret) {
+  const frets = [...tpl].map((c) => (c === 'x' ? 'x' : String(+c + fret)));
+  const fingers = [...fingerTpl];
+  return { frets, fingers, barre: fret > 0 ? fret : 0 };
+}
+
+const cache = new Map();
+// Forme jouable pour n'importe quel nom d'accord.
+export function getShape(name) {
+  if (cache.has(name)) return cache.get(name);
+  let shape = null;
+  const p = parseChord(name);
+  if (p) {
+    const key = p.root + p.qual;
+    const direct = OPEN[key] || OPEN[key.replace('A#', 'Bb')];
+    if (direct) {
+      shape = { frets: [...direct.frets], fingers: [...direct.fingers], barre: direct.barre || 0 };
+    } else {
+      const ri = NOTES.indexOf(p.root);
+      const q = p.qual;
+      const eT = E_SHAPE[q] || (q === '7sus4' ? E_SHAPE.sus4 : null) || E_SHAPE[q.includes('m') && !q.includes('maj') ? 'm' : ''];
+      const aT = A_SHAPE[q] || A_SHAPE[q.includes('m') && !q.includes('maj') ? 'm' : ''];
+      const eFret = (ri - 4 + 12) % 12; // Mi
+      const aFret = (ri - 9 + 12) % 12; // La
+      const useA = A_SHAPE[q] && (!E_SHAPE[q] || aFret < eFret);
+      shape = useA || !eT ? fromShape(aT[0], aT[1], aFret) : fromShape(eT[0], eT[1], eFret);
+      if (shape.barre === 0) shape.fingers = shape.fingers.map((f) => (f === '1' ? '0' : f === 'x' ? 'x' : String(Math.max(1, +f - 1))));
+    }
+    shape.root = p.root;
+  }
+  if (!shape) shape = { frets: [...'xxxxxx'], fingers: [...'xxxxxx'], barre: 0, unknown: true };
+  shape.name = name;
+  cache.set(name, shape);
+  return shape;
+}
+
+// Hauteurs MIDI des cordes à vide (accordage standard).
+export const OPEN_MIDI = [40, 45, 50, 55, 59, 64];
+export const STRING_NAMES = ['Mi', 'La', 'Ré', 'Sol', 'Si', 'mi'];
+
+export function shapeMidi(shape, capo = 0) {
+  return shape.frets.map((f, i) => (f === 'x' ? null : OPEN_MIDI[i] + +f + capo));
+}
+
+export const FINGER_COLORS = { 1: '#FF5D5D', 2: '#4DA6FF', 3: '#3DDC84', 4: '#FFC23D' };
+export const FINGER_NAMES = { 1: 'Index', 2: 'Majeur', 3: 'Annulaire', 4: 'Auriculaire' };
+
+// Dessin SVG d'un diagramme d'accord (manche vertical, cordes graves à gauche).
+export function chordSVG(name, { size = 160, showNames = true } = {}) {
+  const sh = getShape(name);
+  const nums = sh.frets.filter((f) => f !== 'x' && +f > 0).map(Number);
+  const maxF = nums.length ? Math.max(...nums) : 0;
+  const minF = nums.length ? Math.min(...nums) : 0;
+  const start = maxF > 4 ? minF : 1; // première case affichée
+  const rows = 4;
+  const W = 120, H = 150;
+  const left = 15, right = 105, top = 28, bottom = 128;
+  const sx = (i) => left + (i * (right - left)) / 5;
+  const fy = (r) => top + (r * (bottom - top)) / rows;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${size}" height="${(size * H) / W}" class="chord-svg" role="img" aria-label="Accord ${name}">`;
+  // sillet ou numéro de case
+  if (start === 1) s += `<rect x="${left - 1}" y="${top - 5}" width="${right - left + 2}" height="5" rx="1.5" fill="#F5EFE6"/>`;
+  else s += `<text x="${right + 4}" y="${fy(0.5) + 4}" font-size="11" fill="#C9BFB2" font-weight="700">${start}</text>`;
+  for (let r = 0; r <= rows; r++) s += `<line x1="${left}" x2="${right}" y1="${fy(r)}" y2="${fy(r)}" stroke="#6E6474" stroke-width="1.4"/>`;
+  for (let i = 0; i < 6; i++) s += `<line x1="${sx(i)}" x2="${sx(i)}" y1="${top}" y2="${bottom}" stroke="#B8AEA2" stroke-width="${2.4 - i * 0.3}"/>`;
+  // barré
+  let barreSet = new Set();
+  if (sh.barre) {
+    const strs = sh.frets.map((f, i) => (f !== 'x' && +f === sh.barre && sh.fingers[i] === '1' ? i : -1)).filter((i) => i >= 0);
+    if (strs.length > 1) {
+      const r = sh.barre - start + 0.5;
+      s += `<rect x="${sx(strs[0]) - 7.5}" y="${fy(r) - 7.5}" width="${sx(strs[strs.length - 1]) - sx(strs[0]) + 15}" height="15" rx="7.5" fill="${FINGER_COLORS[1]}" stroke="#121014" stroke-width="1.2"/>`;
+      s += `<text x="${(sx(strs[0]) + sx(strs[strs.length - 1])) / 2}" y="${fy(r) + 3.8}" text-anchor="middle" font-size="10" font-weight="800" fill="#121014">1</text>`;
+      barreSet = new Set(strs);
+    }
+  }
+  sh.frets.forEach((f, i) => {
+    const x = sx(i);
+    if (f === 'x') s += `<text x="${x}" y="${top - 10}" text-anchor="middle" font-size="12" font-weight="800" fill="#FF7A7A">✕</text>`;
+    else if (+f === 0) s += `<circle cx="${x}" cy="${top - 14}" r="4.5" fill="none" stroke="#7CF0B0" stroke-width="2"/>`;
+    else if (barreSet.has(i)) { /* couvert par le barré */ }
+    else {
+      const fg = sh.fingers[i];
+      const col = FINGER_COLORS[fg] || '#F5EFE6';
+      const r = +f - start + 0.5;
+      s += `<circle cx="${x}" cy="${fy(r)}" r="7.5" fill="${col}" stroke="#121014" stroke-width="1.2"/>`;
+      if (FINGER_COLORS[fg]) s += `<text x="${x}" y="${fy(r) + 3.8}" text-anchor="middle" font-size="10" font-weight="800" fill="#121014">${fg}</text>`;
+    }
+  });
+  if (showNames) STRING_NAMES.forEach((n, i) => { s += `<text x="${sx(i)}" y="${H - 6}" text-anchor="middle" font-size="7.5" fill="#8F8597">${n}</text>`; });
+  if (sh.unknown) s += `<text x="60" y="80" text-anchor="middle" font-size="11" fill="#FF7A7A">accord inconnu</text>`;
+  return s + '</svg>';
+}
+
+// Couleur stable par accord, pour la frise.
+export function chordHue(name) {
+  const p = parseChord(name);
+  if (!p) return 0;
+  const base = NOTES.indexOf(p.root) * 30;
+  return (base + (p.qual.startsWith('m') && !p.qual.startsWith('maj') ? 15 : 0)) % 360;
+}
+
+export const ALL_CHORDS = Object.keys(OPEN);

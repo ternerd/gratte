@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gratte">
+<meta name="theme-color" content="#121014">
+<meta name="description" content="Apprendre la guitare sans lire de partition : accords en couleurs, flèches de grattage, morceaux connus.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+<title>Gratte</title>
+</head>
+<body>
+<main id="view" class="view"></main>
+<section id="player" class="player" hidden></section>
+<nav class="tabs" aria-label="Navigation">
+  <button data-tab="songs" class="on"><span class="ti">🎵</span>Morceaux</button>
+  <button data-tab="chords"><span class="ti">✋</span>Accords</button>
+  <button data-tab="tuner"><span class="ti">🎯</span>Accordeur</button>
+  <button data-tab="add"><span class="ti">➕</span>Ajouter</button>
+</nav>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
