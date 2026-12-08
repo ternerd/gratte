@@ -1,6 +1,6 @@
 // Guide visuel « comment faire cet accord » : manche vu du dessus, étapes doigt par doigt,
 // vérification corde par corde et conseils.
-import { getShape, chordSVG, shapeMidi, FINGER_COLORS, FINGER_NAMES, EASIER, parseChord } from './chords.js';
+import { playShape as getShape, chordSVG, shapeMidi, FINGER_COLORS, FINGER_NAMES, EASIER, parseChord } from './chords.js';
 import { arpeggio, strum, tone } from './audio.js';
 
 const STR = [

@@ -2,14 +2,15 @@
 import { audio } from './audio.js';
 
 const NOTE_FR = ['Do', 'Do#', 'Ré', 'Ré#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
-export const GUITAR_STRINGS = [
-  { name: 'Mi grave', short: 'E', midi: 40 },
-  { name: 'La', short: 'A', midi: 45 },
-  { name: 'Ré', short: 'D', midi: 50 },
-  { name: 'Sol', short: 'G', midi: 55 },
-  { name: 'Si', short: 'B', midi: 59 },
-  { name: 'Mi aigu', short: 'e', midi: 64 },
-];
+import { stringMidi, GUITAR } from './chords.js';
+
+const NAMES = ['Mi grave', 'La', 'Ré', 'Sol', 'Si', 'mi aigu'];
+// Cibles de l'accordeur selon les réglages « Ma guitare ».
+export function tuningTargets() {
+  const n6 = { e4: 'corde fine, en Mi aigu', e3: 'corde moyenne, en Mi médium', octave: 'corde moyenne, en Mi médium' }[GUITAR.s6];
+  return NAMES.map((name, i) => ({ i, n: 6 - i, name: i === 0 && n6 ? n6 : name, midi: stringMidi(i), mute: i === 0 && GUITAR.s6 === 'mute' }));
+}
+export const midiName = (m) => NOTE_FR[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
 
 let stream = null, analyser = null, raf = 0, srcNode = null;
 

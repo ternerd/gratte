@@ -1,5 +1,5 @@
 // Hors ligne : l'app marche sans Internet une fois installée.
-const CACHE = 'gratte-v3';
+const CACHE = 'gratte-v4';
 const FILES = [
   './', './index.html', './style.css', './manifest.webmanifest',
   './js/app.js', './js/chords.js', './js/songs.js', './js/audio.js', './js/tuner.js', './js/guide.js',

@@ -214,3 +214,45 @@ body.guide-open { overflow: hidden; }
 .sl.tab { color: var(--muted); font-size: 12px; }
 .chd { --h: 30; font: inherit; color: hsl(var(--h) 90% 72%); padding: 0; text-decoration: underline dotted; text-underline-offset: 3px; }
 a { color: var(--accent); }
+
+/* Ma guitare + accordeur */
+.mt0 { margin-top: 0; }
+.lbl { font-size: 13px; color: var(--muted); font-weight: 700; margin: 12px 0 6px; }
+.lbl small { font-weight: 400; }
+.segs { display: flex; flex-wrap: wrap; gap: 6px; }
+.segs .seg { flex: 1 1 auto; background: var(--card2); border: 1px solid var(--line); font-size: 13.5px; padding: 9px 10px; }
+.segs .seg.on { background: var(--accent); color: #1A1206; border-color: var(--accent); }
+.s6help { background: #2A2215; border: 1px solid #4A3A1E; border-radius: 10px; padding: 10px; font-size: 14px; line-height: 1.4; }
+.head { display: grid; grid-template-columns: 1fr 110px 1fr; gap: 6px; align-items: center; margin: 14px 0 6px; }
+.pegs { display: grid; gap: 12px; }
+.pegs.l { justify-items: end; } .pegs.r { justify-items: start; }
+.peg { display: flex; align-items: center; gap: 8px; }
+.pegs.l .peg { flex-direction: row; }
+.pegs.r .peg { flex-direction: row-reverse; }
+.peg i { font-style: normal; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: var(--card2); border: 2px solid var(--line); font-weight: 800; font-size: 15px; transition: all .15s; }
+.peg span { color: var(--muted); font-size: 12px; font-weight: 700; }
+.peg.on i { border-color: var(--accent); background: #2A2215; color: var(--accent); transform: scale(1.08); }
+.peg.ok i { border-color: var(--ok); background: #18301F; color: var(--ok); }
+.peg.mute i { color: #FF6B6B; opacity: .6; }
+.hs { height: 190px; background: linear-gradient(#5B3A22, #7A4E2E); border-radius: 46px 46px 10px 10px; position: relative; overflow: hidden; box-shadow: inset 0 0 0 2px rgba(0,0,0,.25); }
+.hs-str { position: absolute; inset: 18px 16px 0; display: flex; justify-content: space-between; }
+.hs-str i { width: 2px; background: #D9D2C5; opacity: .8; }
+.hs-str i:nth-child(1) { width: 3.5px; } .hs-str i:nth-child(2) { width: 3px; } .hs-str i:nth-child(3) { width: 2.6px; }
+.hs-str i.on { background: var(--accent); opacity: 1; box-shadow: 0 0 8px var(--accent); }
+.hs-str i.mute { opacity: .25; }
+.t-note small.dir { font-size: 40px; margin-left: 6px; color: var(--accent); vertical-align: middle; }
+
+/* Capo & tonalité */
+.cfg { margin-top: 12px; }
+.cfg h3 { margin: 0 0 8px; }
+.cfg-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; }
+.cfg-row small { color: var(--muted); font-size: 12px; }
+.step { display: flex; align-items: center; gap: 10px; }
+.step b { min-width: 64px; text-align: center; }
+.step .icon { width: 38px; height: 38px; font-size: 20px; }
+.cfg-pitch { font-size: 14px; margin: 8px 0; color: var(--muted); }
+.cfg-pitch.ok { color: var(--ok); font-weight: 700; }
+.cfg-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.cfg-btns .btn { margin-top: 0; font-size: 13.5px; }
+button.capo { border: 0; }
+button.capo.off { background: var(--card2); color: var(--text); }

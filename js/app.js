@@ -1,8 +1,8 @@
 import { SONGS, CATEGORIES, PATTERNS } from './songs.js';
-import { isNC, chordSVG, getShape, parseChord, chordHue, ALL_CHORDS, FINGER_COLORS, FINGER_NAMES, CHORD_RE } from './chords.js';
+import { isNC, setGuitar, transposeChord, chordDifficulty, chordSVG, getShape, parseChord, chordHue, ALL_CHORDS, FINGER_COLORS, FINGER_NAMES, CHORD_RE } from './chords.js';
 import { audio, strum, arpeggio, click, tone } from './audio.js';
 import { openGuide } from './guide.js';
-import { startTuner, stopTuner, GUITAR_STRINGS, noteFr } from './tuner.js';
+import { startTuner, stopTuner, tuningTargets, midiName, noteFr } from './tuner.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const view = $('#view');
@@ -15,6 +15,9 @@ const store = {
 };
 let prefs = store.get('prefs', { speed: 0.75, sound: true, click: true, loop: true, help: true, cat: 'mx' });
 const savePrefs = () => store.set('prefs', prefs);
+let guitar = store.get('guitar', { tune: 0, s6: 'normal', hasCapo: true });
+setGuitar(guitar);
+const saveGuitar = () => { store.set('guitar', guitar); setGuitar(guitar); };
 const mySongs = () => store.get('songs', []);
 const allSongs = () => [...SONGS, ...mySongs()];
 const findSong = (id) => allSongs().find((s) => s.id === id);
@@ -88,6 +91,41 @@ function renderSongs() {
   $('#go-add')?.addEventListener('click', () => go('add'));
 }
 
+// ——— Capo et transposition par morceau ———
+const mod12 = (n) => ((((n + 6) % 12) + 12) % 12) - 6; // ramène dans -6..5
+const scoreFor = (song, t) => uniqueChords(song).reduce((a, c) => a + chordDifficulty(transposeChord(c, t)), 0);
+function bestSamePitch(song) {
+  let best = null;
+  for (const c of guitar.hasCapo ? [0, 1, 2, 3, 4, 5, 6, 7] : [0]) {
+    const t = mod12((song.capo || 0) - guitar.tune - c);
+    const sc = scoreFor(song, t) + c * 0.2;
+    if (!best || sc < best.sc) best = { capo: c, t, sc };
+  }
+  return best;
+}
+function easiest(song) {
+  let best = null;
+  for (const c of guitar.hasCapo ? [0, 1, 2, 3, 4, 5] : [0]) for (let t = -6; t < 6; t++) {
+    const sc = scoreFor(song, t) + c * 0.2 + Math.abs(t) * 0.05;
+    if (!best || sc < best.sc) best = { capo: c, t, sc };
+  }
+  return best;
+}
+function songCfg(song) {
+  const saved = store.get('songcfg', {})[song.id];
+  if (saved) return saved;
+  const c0 = song.capo || 0;
+  if (guitar.tune === 0 && (guitar.hasCapo || c0 === 0)) return { capo: c0, t: 0 };
+  const b = bestSamePitch(song);
+  return { capo: b.capo, t: b.t };
+}
+const pitchDiff = (song, cfg) => mod12(cfg.t + cfg.capo + guitar.tune - (song.capo || 0));
+function applyCfg(song, cfg) {
+  return { ...song, capo: cfg.capo, t: cfg.t, origCapo: song.capo || 0,
+    sections: song.sections.map((sec) => ({ ...sec, bars: sec.bars.map((b) => b.split(/\s+/).map((c) => transposeChord(c, cfg.t)).join(' ')) })) };
+}
+function saveCfg(id, cfg) { const all = store.get('songcfg', {}); all[id] = { capo: cfg.capo, t: mod12(cfg.t) }; store.set('songcfg', all); }
+
 // ——— Lecteur ———
 const player = $('#player');
 let P = null; // état du lecteur
@@ -111,18 +149,22 @@ function buildTimeline(song) {
   return { events, bars, total: slot, spb };
 }
 
-function openPlayer(id) {
-  const song = findSong(id);
-  if (!song) return;
+function openPlayer(id, keepScroll = false) {
+  const base = findSong(id);
+  if (!base) return;
+  const cfg = songCfg(base);
+  const song = applyCfg(base, cfg);
+  const diff = pitchDiff(base, cfg);
+  const scrollY = keepScroll ? player.scrollTop : 0;
   const tl = buildTimeline(song);
   P = { song, ...tl, playing: false, t0: 0, slotDur: 0, timer: 0, raf: 0, lastSlot: -99, nextSched: 0, wake: null };
   const chords = uniqueChords(song);
-  const sheet = song.sheet || store.get('sheets', {})[song.id] || '';
+  const sheet = base.sheet || store.get('sheets', {})[song.id] || '';
   player.innerHTML = `
     <div class="p-head">
       <button class="icon" id="p-close" aria-label="Retour">‹</button>
       <div class="p-title"><b>${esc(song.title)}</b><small>${esc(song.artist)}</small></div>
-      ${song.capo ? `<span class="capo">Capo ${song.capo}</span>` : '<span></span>'}
+      <button class="capo ${song.capo ? '' : 'off'}" id="p-capo">${song.capo ? 'Capo ' + song.capo : 'Sans capo'}</button>
     </div>
     <div class="p-sec"><span id="p-section">${esc(tl.bars[0]?.section || '')}</span><span id="p-bar">Mesure 1/${tl.bars.length}</span></div>
     <div class="stage">
@@ -153,9 +195,17 @@ function openPlayer(id) {
       <button class="tog ${prefs.click ? 'on' : ''}" data-pref="click">🥁 Métronome</button>
       <button class="tog ${prefs.loop ? 'on' : ''}" data-pref="loop">🔁 Boucle</button>
     </div>
+    <section class="card cfg" id="p-cfg">
+      <h3>🎚️ Capo &amp; tonalité</h3>
+      <div class="cfg-row"><span>Capo <small>(la pince)</small></span><div class="step"><button class="icon" data-cfg="capo-" aria-label="Capo plus bas">−</button><b>${cfg.capo ? 'case ' + cfg.capo : 'aucun'}</b><button class="icon" data-cfg="capo+" aria-label="Capo plus haut">+</button></div></div>
+      <div class="cfg-row"><span>Transposer <small>(change le son)</small></span><div class="step"><button class="icon" data-cfg="t-" aria-label="Plus grave">−</button><b>${cfg.t ? (cfg.t > 0 ? '+' : '') + cfg.t : '0'}</b><button class="icon" data-cfg="t+" aria-label="Plus aigu">+</button></div></div>
+      <p class="cfg-pitch ${diff === 0 ? 'ok' : ''}">${diff === 0 ? '✓ Même hauteur que le disque : tu peux jouer par-dessus la chanson.' : `${Math.abs(diff) === 2 ? 'Un ton' : Math.abs(diff) === 1 ? 'Un demi-ton' : Math.abs(diff) + ' demi-tons'} plus ${diff < 0 ? 'grave' : 'aigu'} que le disque.`}</p>
+      <div class="cfg-btns"><button class="btn" data-cfg="same">🎯 Comme le disque, le plus simple</button><button class="btn" data-cfg="easy">😌 Les accords les plus faciles</button>${store.get('songcfg', {})[base.id] ? '<button class="btn" data-cfg="reset">↺ Version d’origine</button>' : ''}</div>
+      <p class="muted">Pas de capo ? Mets « aucun » : l’app change les accords pour que ça sonne pareil. Enlever le capo = l’app décale les accords à sa place.</p>
+    </section>
     <div class="countin" id="p-countin"></div>
     <section class="p-info">
-      ${song.tip ? `<p class="tip">💡 ${esc(song.tip)}</p>` : ''}
+      ${song.tip ? `<p class="tip">💡 ${esc(cfg.capo === (base.capo || 0) && !cfg.t ? song.tip : song.tip.replace(/^(Capo case \d+|Sans capo)[^.]*\.\s*/, ''))}</p>` : ''}
       ${song.capo ? `<p class="tip">📎 <b>Capo case ${song.capo}</b> : pince le capodastre juste derrière la case ${song.capo}. Les schémas comptent les cases à partir du capo. Pas de capo ? Joue sans : ce sera juste un peu plus grave.</p>` : ''}
       ${song.source ? `<p class="muted">Accords d’après <a href="${esc(song.source)}" target="_blank" rel="noopener">cette grille</a>${song.notes ? ' · ' + esc(song.notes) : ''}</p>` : ''}
       <h3>Les ${chords.length} accords du morceau <small>(touche-en un pour voir comment le faire)</small></h3>
@@ -164,7 +214,7 @@ function openPlayer(id) {
       <p class="pat">${[...song.pattern].map((s) => `<span class="${s}">${ARROW[s] || '·'}</span>`).join('')}</p>
       <p class="muted">↓ vers le bas · ↑ vers le haut · ● pouce sur la corde la plus grave de l’accord · rien = on laisse sonner (la main continue de bouger dans le vide).</p>
       <h3>Paroles avec accords</h3>
-      ${sheet ? `<div class="sheet-tools"><button class="btn" id="p-scroll">⏬ Défilement auto</button><button class="btn" id="p-sheet-edit">✏️ Remplacer</button></div><div class="sheet" id="p-sheet">${renderSheet(sheet)}</div>`
+      ${sheet ? `<div class="sheet-tools"><button class="btn" id="p-scroll">⏬ Défilement auto</button><button class="btn" id="p-sheet-edit">✏️ Remplacer</button></div><div class="sheet" id="p-sheet">${renderSheet(sheet, song.t)}</div>`
         : `<p class="muted">Les paroles sont protégées, l’app ne peut pas les fournir. Mais tu peux ouvrir la page du morceau, tout copier et la coller ici : tu auras les paroles avec les accords en couleur (touche un accord pour voir comment le faire).</p>`}
       <div class="sheet-tools">
         <a class="btn" href="https://www.ultimate-guitar.com/search.php?search_type=title&value=${encodeURIComponent(song.title + ' ' + song.artist.split(/[(,]/)[0])}" target="_blank" rel="noopener">🔎 Ultimate Guitar</a>
@@ -176,6 +226,21 @@ function openPlayer(id) {
     </section>`;
   player.hidden = false;
   document.body.classList.add('playing-open');
+  $('#p-capo').onclick = () => $('#p-cfg').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  player.querySelectorAll('[data-cfg]').forEach((b) => b.addEventListener('click', () => {
+    const a = b.dataset.cfg;
+    let c = { ...cfg };
+    if (a === 'capo-' && c.capo > 0) { c.capo--; c.t++; }
+    if (a === 'capo+' && c.capo < 9) { c.capo++; c.t--; }
+    if (a === 't-') c.t--;
+    if (a === 't+') c.t++;
+    if (a === 'same') c = bestSamePitch(base);
+    if (a === 'easy') c = easiest(base);
+    pause();
+    if (a === 'reset') { const all = store.get('songcfg', {}); delete all[base.id]; store.set('songcfg', all); }
+    else saveCfg(base.id, c);
+    openPlayer(base.id, true);
+  }));
   showChordAt(0, true);
   updateSpeed();
   $('#p-close').onclick = closePlayer;
@@ -191,7 +256,7 @@ function openPlayer(id) {
   if (sheetEdit) sheetEdit.onclick = () => { $('#p-sheet-form').hidden = false; $('#p-sheet-text').value = sheet; $('#p-sheet-text').focus(); };
   $('#p-sheet-save').onclick = () => {
     const txt = $('#p-sheet-text').value;
-    if (song.cat === 'me') { const list = mySongs(); const me = list.find((x) => x.id === song.id); if (me) me.sheet = txt; store.set('songs', list); }
+    if (base.cat === 'me') { const list = mySongs(); const me = list.find((x) => x.id === song.id); if (me) me.sheet = txt; store.set('songs', list); }
     else { const all = store.get('sheets', {}); if (txt.trim()) all[song.id] = txt; else delete all[song.id]; store.set('sheets', all); }
     openPlayer(song.id);
   };
@@ -202,8 +267,8 @@ function openPlayer(id) {
     scrollT = setInterval(() => { if (player.hidden) { clearInterval(scrollT); return; } player.scrollTop += 1; }, 70 / prefs.speed);
   });
   $('#p-del')?.addEventListener('click', () => { if (confirm('Supprimer « ' + song.title + ' » ?')) { store.set('songs', mySongs().filter((s) => s.id !== song.id)); closePlayer(); renderSongs(); } });
-  $('#p-edit')?.addEventListener('click', () => { closePlayer(); go('add'); renderAdd(song); });
-  player.scrollTop = 0;
+  $('#p-edit')?.addEventListener('click', () => { closePlayer(); go('add'); renderAdd(base); });
+  player.scrollTop = scrollY;
 }
 
 function countLabel(i, song) {
@@ -409,54 +474,110 @@ function renderChords(filter = '') {
   function card(c) { return `<button class="cc" data-chord="${esc(c)}"><b>${esc(c)}</b>${chordSVG(c, { size: 104 })}</button>`; }
 }
 
-// ——— Accordeur ———
+// ——— Accordeur (façon GuitarTuna) + « Ma guitare » ———
+const S6_HELP = {
+  normal: '',
+  e4: 'Ta corde fine se règle sur <b>Mi aigu</b>, exactement comme la corde 1. Elle a sa tension normale, et tous les accords restent justes (mêmes notes, plus aiguës).',
+  e3: 'Ta corde moyenne se règle sur <b>Mi médium</b>, la même note que la corde 4 (Ré) appuyée case 2. Les accords restent justes. Si elle frise ou sonne molle, choisis « Je ne la joue pas ».',
+  mute: 'La corde 6 devient ✕ sur tous les schémas : l’app ne la joue plus et te dit de gratter à partir de la corde 5. Les accords sonnent un peu moins graves mais restent justes.',
+};
 function renderTuner() {
-  view.innerHTML = `<header class="top"><h1>Accordeur</h1><p>Joue une corde à vide près du micro. L’aiguille doit être au centre et devenir verte.</p></header>
+  const T = tuningTargets();
+  const seg = (g, v, label, extra = '') => `<button class="seg ${String(guitar[g]) === String(v) ? 'on' : ''}" data-g="${g}" data-v="${v}">${label}${extra}</button>`;
+  const peg = (i) => { const t = T[i]; return `<button class="peg ${t.mute ? 'mute' : ''}" data-i="${i}"><i>${t.mute ? '✕' : noteFr(t.midi)}</i><span>${t.n}</span></button>`; };
+  view.innerHTML = `<header class="top"><h1>Accordeur</h1><p>Joue une corde à vide près du micro : l’app trouve laquelle et te dit dans quel sens tourner.</p></header>
+    <section class="card guitar">
+      <h3 class="mt0">🎸 Ma guitare</h3>
+      <div class="lbl">Accordage</div>
+      <div class="segs">${seg('tune', 0, 'Standard')}${seg('tune', -1, '½ ton plus bas')}${seg('tune', -2, '1 ton plus bas')}</div>
+      <div class="lbl">Corde 6 <small>(celle tout en haut quand tu joues)</small></div>
+      <div class="segs s6">${seg('s6', 'normal', 'Normale (la grosse)')}${seg('s6', 'e4', 'Fine, comme la corde 1')}${seg('s6', 'e3', 'Moyenne (Si ou Sol)')}${seg('s6', 'mute', 'Je ne la joue pas')}</div>
+      ${guitar.s6 !== 'normal' ? `<p class="s6help">${S6_HELP[guitar.s6]}</p><p class="muted">⚠️ Ne monte jamais une corde fine jusqu’au Mi grave : elle est trop molle pour cette note, c’est pour ça qu’elle « fait du son mais pas le bon ». Une vraie corde Mi grave (n°6, environ 2 à 5 €) règle tout.</p>` : ''}
+      <div class="lbl">Capodastre (la pince)</div>
+      <div class="segs">${seg('hasCapo', true, 'J’en ai un')}${seg('hasCapo', false, 'Je n’en ai pas')}</div>
+      ${guitar.hasCapo ? '' : '<p class="muted">Les morceaux avec capo sont automatiquement réécrits sans capo, à la même hauteur que le disque.</p>'}
+      ${guitar.tune ? `<p class="muted">Accordée ${guitar.tune === -1 ? 'un demi-ton' : 'un ton'} plus bas : l’app décale les accords des morceaux pour rester à la hauteur du disque.</p>` : ''}
+    </section>
     <section class="tuner card">
+      <div class="segs" id="t-mode"><button class="seg on" data-m="auto">Auto</button><button class="seg" data-m="manual">Je choisis la corde</button></div>
+      <div class="head">
+        <div class="pegs l">${[2, 1, 0].map(peg).join('')}</div>
+        <div class="hs"><div class="hs-str">${[0, 1, 2, 3, 4, 5].map((i) => `<i class="${T[i].mute ? 'mute' : ''}" data-s="${i}"></i>`).join('')}</div></div>
+        <div class="pegs r">${[3, 4, 5].map(peg).join('')}</div>
+      </div>
       <div class="t-note" id="t-note">—</div>
-      <div class="t-hint" id="t-hint">Touche « Démarrer »</div>
+      <div class="t-hint" id="t-hint">Touche « Démarrer », puis joue une corde</div>
       <div class="gauge"><div class="ticks">${Array.from({ length: 11 }, (_, i) => `<i class="${i === 5 ? 'mid' : ''}"></i>`).join('')}</div><div class="needle" id="t-needle"></div></div>
       <div class="t-cents"><span>trop grave</span><span id="t-cents"></span><span>trop aigu</span></div>
       <button class="btn big" id="t-start">🎤 Démarrer</button>
     </section>
-    <h3>Les 6 cordes <small>(touche pour entendre la bonne note)</small></h3>
-    <div class="strings">${GUITAR_STRINGS.map((s, i) => `<button class="str" data-midi="${s.midi}"><b>${i + 1 === 1 ? '6' : 7 - (i + 1)}</b><span>${s.name}</span><small>${s.short}</small></button>`).join('')}</div>
-    <p class="muted">La corde 6 est la plus grosse (en haut quand tu tiens la guitare). Tourne la mécanique doucement : vers toi pour monter, et vérifie souvent.</p>`;
-  view.querySelectorAll('.str').forEach((b) => b.addEventListener('click', () => tone(+b.dataset.midi)));
-  let on = false;
+    <p class="muted">Touche une mécanique pour entendre la bonne note. Serrer = la note monte, desserrer = elle descend. Tourne doucement et réécoute souvent.</p>`;
+  view.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', () => {
+    const g = b.dataset.g, v = b.dataset.v;
+    guitar[g] = g === 'tune' ? +v : g === 'hasCapo' ? v === 'true' : v;
+    saveGuitar();
+    stopTuner();
+    renderTuner();
+  }));
+  let mode = 'auto', sel = -1, on = false;
+  const tuned = new Set();
+  const mark = (i) => {
+    view.querySelectorAll('.peg').forEach((b) => { const k = +b.dataset.i; b.classList.toggle('on', k === i); b.classList.toggle('ok', tuned.has(k)); });
+    view.querySelectorAll('.hs-str i').forEach((l) => l.classList.toggle('on', +l.dataset.s === i));
+  };
+  view.querySelectorAll('#t-mode .seg').forEach((b) => b.addEventListener('click', () => {
+    mode = b.dataset.m;
+    view.querySelectorAll('#t-mode .seg').forEach((x) => x.classList.toggle('on', x === b));
+    if (mode === 'manual' && sel < 0) { sel = 0; mark(0); }
+    $('#t-hint').textContent = mode === 'manual' ? 'Touche la mécanique de la corde à accorder' : 'Joue n’importe quelle corde';
+  }));
+  view.querySelectorAll('.peg').forEach((b) => b.addEventListener('click', () => {
+    const i = +b.dataset.i;
+    if (T[i].mute) { $('#t-hint').textContent = 'Corde 6 : tu ne la joues pas (voir « Ma guitare »).'; return; }
+    sel = i; mark(i);
+    if (mode === 'auto') view.querySelector('#t-mode .seg[data-m="manual"]').click();
+    $('#t-note').textContent = noteFr(T[i].midi);
+    $('#t-hint').textContent = `Corde ${T[i].n} (${T[i].name}) : ${midiName(T[i].midi)}. Écoute, puis joue-la.`;
+    tone(T[i].midi);
+  }));
   $('#t-start').addEventListener('click', async () => {
     if (on) { stopTuner(); on = false; $('#t-start').textContent = '🎤 Démarrer'; return; }
     try {
       await startTuner(onPitch);
       on = true;
       $('#t-start').textContent = '⏹ Arrêter';
-      $('#t-hint').textContent = 'J’écoute… joue une corde';
+      $('#t-hint').textContent = mode === 'manual' ? `J’écoute la corde ${T[sel].n}…` : 'J’écoute… joue une corde';
     } catch (e) {
       $('#t-hint').textContent = 'Micro refusé. Autorise-le dans Réglages › Safari › Micro.';
     }
   });
   function onPitch(p) {
     if (!p) return;
-    // corde la plus proche
-    const target = GUITAR_STRINGS.reduce((a, s) => (Math.abs(s.midi - p.midiF) < Math.abs(a.midi - p.midiF) ? s : a));
+    const live = T.filter((t) => !t.mute);
+    const target = mode === 'manual' && sel >= 0 ? T[sel] : live.reduce((a, t) => (Math.abs(t.midi - p.midiF) < Math.abs(a.midi - p.midiF) ? t : a));
     const off = Math.round((p.midiF - target.midi) * 100);
     const clamped = Math.max(-50, Math.min(50, off));
     const ok = Math.abs(off) <= 5;
-    $('#t-note').textContent = noteFr(target.midi);
+    if (ok) tuned.add(target.i);
+    mark(target.i);
+    $('#t-note').innerHTML = `${noteFr(target.midi)}${ok ? '' : `<small class="dir">${off < 0 ? '↑' : '↓'}</small>`}`;
     $('#t-note').className = 't-note ' + (ok ? 'ok' : '');
-    $('#t-hint').textContent = ok ? `Corde ${target.name} : parfait ✓` : `Corde ${target.name} : ${off < 0 ? 'resserre (monte)' : 'desserre (descends)'}`;
-    $('#t-cents').textContent = (off > 0 ? '+' : '') + off;
+    let msg;
+    if (ok) msg = `Corde ${target.n} : parfait ✓`;
+    else if (Math.abs(off) > 150) msg = `Corde ${target.n} : beaucoup trop ${off < 0 ? 'grave, serre' : 'aigu, desserre'} (tu joues un ${noteFr(p.midi)})`;
+    else msg = `Corde ${target.n} : ${off < 0 ? 'serre un peu (monte)' : 'desserre un peu (descends)'}`;
+    $('#t-hint').textContent = msg;
+    $('#t-cents').textContent = Math.abs(off) > 150 ? '' : (off > 0 ? '+' : '') + off;
     const n = $('#t-needle');
     n.style.transform = `translateX(-50%) rotate(${clamped * 0.9}deg)`;
     n.classList.toggle('ok', ok);
-    view.querySelectorAll('.str').forEach((b) => b.classList.toggle('on', +b.dataset.midi === target.midi));
   }
 }
 
 // ——— Feuille paroles + accords (collée par l'utilisateur) ———
 const isChordTok = (t) => CHORD_RE.test(t.replace(/[()]/g, ''));
-function renderSheet(text) {
-  const chordSpan = (c) => `<button class="chd" data-chord="${esc(c)}" style="--h:${chordHue(c)}">${esc(c)}</button>`;
+function renderSheet(text, t = 0) {
+  const chordSpan = (c0) => { const c = transposeChord(c0, t); return `<button class="chd" data-chord="${esc(c)}" style="--h:${chordHue(c)}">${esc(c)}</button>`; };
   return text.split(/\r?\n/).map((raw) => {
     const line = raw.replace(/\t/g, '    ').replace(/\s+$/, '');
     if (!line.trim()) return '<div class="sl gap"></div>';

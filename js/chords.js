@@ -47,6 +47,7 @@ const OPEN = {
   G5:     { frets: '355xxx', fingers: '134xxx' },
   Cadd9:  { frets: 'x32033', fingers: 'x21034' },
   G6:     { frets: '320000', fingers: '210000' },
+  'D#m':  { frets: 'xx1342', fingers: 'xx1342' },
   'Bm7/E':{ frets: '02012x', fingers: '02013x' },
   E9sus4: { frets: '000202', fingers: '000102' },
   Bm9:    { frets: 'x20222', fingers: 'x10234' },
@@ -196,8 +197,50 @@ export function getShape(name) {
 export const OPEN_MIDI = [40, 45, 50, 55, 59, 64];
 export const STRING_NAMES = ['Mi', 'La', 'Ré', 'Sol', 'Si', 'mi'];
 
+// ——— Ma guitare : accordage et corde 6 ———
+// tune : 0 standard, -1 un demi-ton plus bas, -2 un ton plus bas.
+// s6 : 'normal', 'octave' (corde fine accordée une octave plus haut), 'mute' (on ne la joue pas).
+export const GUITAR = { tune: 0, s6: 'normal' };
+export function setGuitar(cfg) { Object.assign(GUITAR, cfg); }
+// s6 : 'normal', 'e4' (corde fine accordée en Mi aigu), 'e3' (corde moyenne en Mi médium), 'mute'.
+export const S6_SHIFT = { normal: 0, e3: 12, octave: 12, e4: 24, mute: 0 };
+export const stringMidi = (i) => OPEN_MIDI[i] + GUITAR.tune + (i === 0 ? S6_SHIFT[GUITAR.s6] || 0 : 0);
+
+// Forme réellement jouée sur la guitare de l'utilisateur (corde 6 retirée si besoin).
+export function playShape(name) {
+  const sh = getShape(name);
+  if (GUITAR.s6 !== 'mute' || sh.frets[0] === 'x' || sh.nc) return sh;
+  return { ...sh, frets: ['x', ...sh.frets.slice(1)], fingers: ['x', ...sh.fingers.slice(1)], s6muted: true };
+}
+
 export function shapeMidi(shape, capo = 0) {
-  return shape.frets.map((f, i) => (f === 'x' ? null : OPEN_MIDI[i] + +f + capo));
+  return shape.frets.map((f, i) => (f === 'x' ? null : stringMidi(i) + +f + capo));
+}
+
+// ——— Transposition ———
+const OUT = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+export function transposeChord(name, n) {
+  if (!n || isNC(name)) return name;
+  const m = name.match(/^([A-G])(#|b)?(.*?)(?:\/([A-G])(#|b)?)?$/);
+  if (!m) return name;
+  const shift = (r, acc, list = OUT) => { const k = r + (acc || ''); const i = NOTES.indexOf(FLAT[k] || k); return list[(((i + n) % 12) + 12) % 12]; };
+  return shift(m[1], m[2]) + m[3] + (m[4] ? '/' + shift(m[4], m[5], NOTES) : '');
+}
+
+// Difficulté d'un accord pour un débutant (0 = facile).
+export function chordDifficulty(name) {
+  if (isNC(name)) return 0;
+  const sh = playShape(name);
+  if (sh.unknown) return 8;
+  const nums = sh.frets.filter((f) => f !== 'x' && +f > 0).map(Number);
+  const maxF = nums.length ? Math.max(...nums) : 0;
+  const ones = sh.fingers.filter((f) => f === '1').length;
+  let d = 0;
+  if (sh.barre && ones > 1) d += ones >= 4 ? 4 : 2.5;
+  if (maxF >= 5) d += 1.5;
+  if (sh.fingers.includes('4')) d += 0.5;
+  if (sh.frets.filter((f) => f === 'x').length >= 2) d += 0.3;
+  return d;
 }
 
 export const FINGER_COLORS = { 1: '#FF5D5D', 2: '#4DA6FF', 3: '#3DDC84', 4: '#FFC23D' };
@@ -205,7 +248,7 @@ export const FINGER_NAMES = { 1: 'Index', 2: 'Majeur', 3: 'Annulaire', 4: 'Auric
 
 // Dessin SVG d'un diagramme d'accord (manche vertical, cordes graves à gauche).
 export function chordSVG(name, { size = 160, showNames = true } = {}) {
-  const sh = getShape(name);
+  const sh = playShape(name);
   if (sh.nc) return `<svg viewBox="0 0 120 150" width="${size}" height="${(size * 150) / 120}" class="chord-svg" role="img" aria-label="Pause"><text x="60" y="70" text-anchor="middle" font-size="30">🤫</text><text x="60" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="#A99FB0">on ne joue pas</text></svg>`;
   const nums = sh.frets.filter((f) => f !== 'x' && +f > 0).map(Number);
   const maxF = nums.length ? Math.max(...nums) : 0;

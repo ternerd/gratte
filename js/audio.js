@@ -1,5 +1,5 @@
 // Son de guitare synthétisé (Karplus-Strong) + métronome. Aucun fichier audio à télécharger.
-import { getShape, shapeMidi } from './chords.js';
+import { playShape, shapeMidi } from './chords.js';
 
 let ctx = null;
 let master = null;
@@ -69,7 +69,7 @@ function muteRinging(when) {
 export function strum(name, dir = 'D', when = 0, { capo = 0, accent = 1 } = {}) {
   audio();
   const t = when || ctx.currentTime + 0.02;
-  const notes = shapeMidi(getShape(name), capo);
+  const notes = shapeMidi(playShape(name), capo);
   const played = notes.map((m, i) => ({ m, i })).filter((n) => n.m !== null);
   if (!played.length) return;
   muteRinging(t);
@@ -86,7 +86,7 @@ export function strum(name, dir = 'D', when = 0, { capo = 0, accent = 1 } = {}) 
 export function arpeggio(name, capo = 0) {
   audio();
   const t = ctx.currentTime + 0.03;
-  const notes = shapeMidi(getShape(name), capo).filter((m) => m !== null);
+  const notes = shapeMidi(playShape(name), capo).filter((m) => m !== null);
   muteRinging(t);
   notes.forEach((m, k) => ringing.push(playNote(m, t + k * 0.11, 0.3, 2.2)));
   notes.forEach((m, k) => ringing.push(playNote(m, t + notes.length * 0.11 + 0.35 + k * 0.012, 0.22, 2.2)));
