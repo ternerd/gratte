@@ -46,6 +46,27 @@ const OPEN = {
   D5:     { frets: 'xx023x', fingers: 'xx013x' },
   G5:     { frets: '355xxx', fingers: '134xxx' },
   Cadd9:  { frets: 'x32033', fingers: 'x21034' },
+  G6:     { frets: '320000', fingers: '210000' },
+  'G#m7b5':{ frets: '4x443x', fingers: '2x341x' },
+  Fm7b5:  { frets: '1x110x', fingers: '1x230x' },
+  'D#m7': { frets: 'xx1322', fingers: 'xx1423' },
+  A6:     { frets: 'x02222', fingers: 'x01111' },
+  Eadd9:  { frets: '024100', fingers: '024100' },
+  Dadd9:  { frets: 'xx0230', fingers: 'xx0130' },
+  Bsus4:  { frets: 'x24452', fingers: 'x13341', barre: 2 },
+  'A#dim':{ frets: 'x1202x', fingers: 'x1304x' },
+  'D#dim':{ frets: 'xx1212', fingers: 'xx1324' },
+  'F#m7b5':{ frets: '2x221x', fingers: '2x341x' },
+  'C#m7b5':{ frets: 'x4545x', fingers: 'x1324x' },
+  Bbmaj7: { frets: 'x13231', fingers: 'x13241', barre: 1 },
+  'F#maj7':{ frets: '2x332x', fingers: '1x342x' },
+  'Am7/D':{ frets: 'xx0010', fingers: 'xx0010' },
+  'D/C':  { frets: 'x30232', fingers: 'x30132' },
+  'G/A':  { frets: 'x00003', fingers: 'x00004' },
+  'C/D':  { frets: 'xx0010', fingers: 'xx0010' },
+  'G/D':  { frets: 'xx0003', fingers: 'xx0004' },
+  'D/A':  { frets: 'x00232', fingers: 'x00132' },
+  'A/G':  { frets: '3x2220', fingers: '3x1110' },
   Esus4:  { frets: '022200', fingers: '023400' },
   Gsus4:  { frets: '330013', fingers: '230014' },
   'F#7':  { frets: '242322', fingers: '131211', barre: 2 },
@@ -97,9 +118,9 @@ const A_SHAPE = {
   9: ['x02020', 'x13141'],
 };
 
-const QUAL_ALIAS = { min: 'm', mi: 'm', '-': 'm', maj: '', M: '', M7: 'maj7', 'Δ': 'maj7', 'ø': 'm7b5', sus: 'sus4', m9: 'm7', maj9: 'maj7', m6: 'm', 11: '7', 13: '7', 'add2': 'add9', 2: 'sus2', aug: '' };
+const QUAL_ALIAS = { mMaj7: 'm', mmaj7: 'm', min: 'm', mi: 'm', '-': 'm', maj: '', M: '', M7: 'maj7', 'Δ': 'maj7', 'ø': 'm7b5', sus: 'sus4', m9: 'm7', maj9: 'maj7', m6: 'm', 11: '7', 13: '7', 'add2': 'add9', 2: 'sus2', aug: '' };
 
-export const CHORD_RE = /^(Do|Ré|Re|Mi|Fa|Sol|La|Si|[A-G])(#|b)?(m7b5|maj7|maj9|min|maj|sus4|sus2|sus|add9|add2|dim7|dim|aug|m9|m7|m6|m|M7|M|7sus4|7|9|6|5|11|13|2|-|ø|Δ)?(\/[A-G](#|b)?)?$/;
+export const CHORD_RE = /^(Do|Ré|Re|Mi|Fa|Sol|La|Si|[A-G])(#|b)?(mMaj7|mmaj7|m7b5|maj7|maj9|min|maj|sus4|sus2|sus|add9|add2|dim7|dim|aug|m9|m7|m6|m|M7|M|7sus4|7|9|6|5|11|13|2|-|ø|Δ)?(\/[A-G](#|b)?)?$/;
 
 // Renvoie { root, qual } normalisés, ou null si ce n'est pas un accord.
 export function parseChord(name) {
@@ -131,8 +152,10 @@ function fromShape(tpl, fingerTpl, fret) {
 
 const cache = new Map();
 // Forme jouable pour n'importe quel nom d'accord.
+export const isNC = (n) => /^(N\.?C\.?|NC|-)$/i.test(String(n).trim());
 export function getShape(name) {
   if (cache.has(name)) return cache.get(name);
+  if (isNC(name)) return { frets: [...'xxxxxx'], fingers: [...'xxxxxx'], barre: 0, nc: true, name };
   let shape = null;
   const p = parseChord(name);
   const exact = OPEN[name.trim()];
@@ -176,6 +199,7 @@ export const FINGER_NAMES = { 1: 'Index', 2: 'Majeur', 3: 'Annulaire', 4: 'Auric
 // Dessin SVG d'un diagramme d'accord (manche vertical, cordes graves à gauche).
 export function chordSVG(name, { size = 160, showNames = true } = {}) {
   const sh = getShape(name);
+  if (sh.nc) return `<svg viewBox="0 0 120 150" width="${size}" height="${(size * 150) / 120}" class="chord-svg" role="img" aria-label="Pause"><text x="60" y="70" text-anchor="middle" font-size="30">🤫</text><text x="60" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="#A99FB0">on ne joue pas</text></svg>`;
   const nums = sh.frets.filter((f) => f !== 'x' && +f > 0).map(Number);
   const maxF = nums.length ? Math.max(...nums) : 0;
   const minF = nums.length ? Math.min(...nums) : 0;

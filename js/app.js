@@ -1,5 +1,5 @@
 import { SONGS, CATEGORIES, PATTERNS } from './songs.js';
-import { chordSVG, getShape, parseChord, chordHue, ALL_CHORDS, FINGER_COLORS, FINGER_NAMES, CHORD_RE } from './chords.js';
+import { isNC, chordSVG, getShape, parseChord, chordHue, ALL_CHORDS, FINGER_COLORS, FINGER_NAMES, CHORD_RE } from './chords.js';
 import { audio, strum, arpeggio, click, tone } from './audio.js';
 import { openGuide } from './guide.js';
 import { startTuner, stopTuner, GUITAR_STRINGS, noteFr } from './tuner.js';
@@ -21,7 +21,7 @@ const findSong = (id) => allSongs().find((s) => s.id === id);
 
 const chordPill = (c) => `<span class="pill" style="--h:${chordHue(c)}">${esc(c)}</span>`;
 const levelDots = (n) => `<span class="lvl" title="Difficulté">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
-const uniqueChords = (song) => [...new Set(song.sections.flatMap((s) => s.bars.flatMap((b) => b.split(/\s+/))))];
+const uniqueChords = (song) => [...new Set(song.sections.flatMap((s) => s.bars.flatMap((b) => b.split(/\s+/))))].filter((c) => c && !isNC(c));
 const ARROW = { D: '↓', U: '↑', B: '●', '-': '' };
 
 // ——— Navigation ———
@@ -142,7 +142,7 @@ function openPlayer(id) {
     <div class="lane" id="p-lane" style="--n:${tl.spb}">
       ${[...song.pattern].map((s, i) => `<div class="beat ${s}" data-i="${i}"><span>${ARROW[s]}</span><small>${countLabel(i, song)}</small></div>`).join('')}
     </div>
-    <div class="timeline" id="p-tl">${tl.bars.map((b, i) => `<button class="tbar" data-bar="${i}">${b.chords.map((c) => `<span style="--h:${chordHue(c)}">${esc(c)}</span>`).join('')}</button>`).join('')}</div>
+    <div class="timeline" id="p-tl">${tl.bars.map((b, i) => `<button class="tbar" data-bar="${i}">${b.chords.map((c) => `<span style="--h:${chordHue(c)}">${isNC(c) ? '🤫' : esc(c)}</span>`).join('')}</button>`).join('')}</div>
     <div class="controls">
       <button class="icon big2" id="p-restart" aria-label="Recommencer">⏮</button>
       <button class="play" id="p-play" aria-label="Lecture">▶</button>
@@ -186,7 +186,7 @@ function openPlayer(id) {
   player.querySelectorAll('.tog').forEach((b) => b.addEventListener('click', () => { prefs[b.dataset.pref] = !prefs[b.dataset.pref]; savePrefs(); b.classList.toggle('on', prefs[b.dataset.pref]); }));
   player.querySelectorAll('.tbar').forEach((b) => b.addEventListener('click', () => jumpToBar(+b.dataset.bar)));
   player.querySelectorAll('.cc, .sheet .chd').forEach((b) => b.addEventListener('click', () => { pause(); openGuide(b.dataset.chord, { capo: song.capo || 0 }); }));
-  $('#p-now').addEventListener('click', () => { pause(); openGuide(P.curEv.chord, { capo: song.capo || 0 }); });
+  $('#p-now').addEventListener('click', () => { if (isNC(P.curEv.chord)) return; pause(); openGuide(P.curEv.chord, { capo: song.capo || 0 }); });
   const sheetEdit = $('#p-sheet-edit');
   if (sheetEdit) sheetEdit.onclick = () => { $('#p-sheet-form').hidden = false; $('#p-sheet-text').value = sheet; $('#p-sheet-text').focus(); };
   $('#p-sheet-save').onclick = () => {
@@ -249,10 +249,11 @@ function showChordAt(slot, force) {
   if (force || P.curEv !== ev) {
     P.curEv = ev;
     const next = P.events[idx + 1] || (prefs.loop ? P.events[0] : null);
-    $('#p-now-name').textContent = ev.chord;
+    $('#p-now-name').textContent = isNC(ev.chord) ? 'Pause' : ev.chord;
+    player.querySelector('.now-help').style.visibility = isNC(ev.chord) ? 'hidden' : '';
     $('#p-now-name').style.setProperty('--h', chordHue(ev.chord));
     $('#p-now-svg').innerHTML = chordSVG(ev.chord, { size: 190 });
-    $('#p-next-name').textContent = next ? next.chord : 'Fin';
+    $('#p-next-name').textContent = next ? (isNC(next.chord) ? 'Pause' : next.chord) : 'Fin';
     $('#p-next-svg').innerHTML = next ? chordSVG(next.chord, { size: 92, showNames: false }) : '';
     const now = $('#p-now');
     now.classList.remove('pulse'); void now.offsetWidth; now.classList.add('pulse');
@@ -340,7 +341,7 @@ function schedule() {
       const ev = eventAt(s);
       let sym = P.song.pattern[inBar];
       if (ev.start === s && sym !== 'B' && sym !== 'D') sym = 'D'; // toujours gratter au changement d'accord
-      if (sym && sym !== '-') strum(ev.chord, sym, when, { capo: P.song.capo || 0, accent: inBar === 0 ? 1.15 : 1 });
+      if (sym && sym !== '-' && !isNC(ev.chord)) strum(ev.chord, sym, when, { capo: P.song.capo || 0, accent: inBar === 0 ? 1.15 : 1 });
     }
     P.nextSched++;
   }
