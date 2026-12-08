@@ -1,0 +1,95 @@
+[
+ {"id": "besame-mucho", "cat": "mx", "title": "Bésame Mucho", "artist": "Trío Los Panchos (Consuelo Velázquez)", "capo": 4, "bpm": 126, "beats": 4, "sub": 2, "pattern": "B-DUD-DU",
+  "sections": [
+   {"name": "Intro", "bars": ["Gm", "Dm", "Gm", "Dm", "Gm", "Dm", "G7", "C", "Gm", "Dm", "A7", "Dm"]},
+   {"name": "Couplet 1", "bars": ["Dm", "Dm", "Gm", "Gm", "A", "A", "A7", "Dm", "Dm", "Dm", "Gm", "Gm", "Dm", "E", "A7", "A7", "A7", "A7", "A7 Dm", "Dm"]},
+   {"name": "Refrain", "bars": ["Gm", "Gm", "Dm", "Dm", "A7", "A7", "Dm", "Dm", "Gm", "Gm", "Dm", "Dm", "E", "E", "A7", "A7"]},
+   {"name": "Couplet 2", "bars": ["Dm", "Dm", "Gm", "Gm", "A", "A", "A7", "Dm", "Dm", "Dm", "Gm", "Gm", "Dm", "E", "A7", "Dm"]},
+   {"name": "Final", "bars": ["Gm", "Dm", "Gm", "Dm", "Gm", "Dm", "G7", "C", "Gm", "Dm", "A7", "Dm"]}
+  ],
+  "source": "https://acordes.lacuerda.net/panchos/besame_mucho.shtml",
+  "tempo_source": "https://songbpm.com/@los-panchos/besame-mucho",
+  "confidence": "medium",
+  "notes": "Chord shapes are in Dm with capo 4. The sheet says the original key is F#m. Bar lengths are estimated. The sheet gives the intro as 'Gm Dm x3, G7 C Gm Dm A7 Dm'; I used one chord per bar. Couplet 1 ends with a short sung echo that has no chords on the sheet, so A7 is held and then resolves to Dm (last 4 bars). After the final intro the sheet has a short sung coda with no chords; it is not included. Tempo: songbpm gives 126 BPM, 4/4, 1:58, but lists the key as Gm, so the tempo may come from a different pressing. Halve it (63) if the bolero feels too fast. No good Luis Miguel sheet exists: UG has one (72 votes) in an unrelated key with partial chords. UG Los Panchos v2 (56 votes) is partial and slightly different (Dm Gm / D7 Gm / A7 Dm / ... with Bb7)."
+ },
+ {"id": "cielito-lindo", "cat": "mx", "title": "Cielito Lindo", "artist": "Mariachi Vargas de Tecalitlán (traditional, Quirino Mendoza)", "capo": 0, "bpm": 186, "beats": 3, "sub": 2, "pattern": "B-D-D-",
+  "sections": [
+   {"name": "Intro", "bars": ["C", "F", "A7", "Dm", "G", "C", "A7", "Dm", "G", "C", "G7", "C"]},
+   {"name": "Couplet 1", "bars": ["C", "G7", "C", "C", "G7", "C", "G", "G", "F", "F", "G", "G", "C", "C", "C", "C"], "repeat": 2},
+   {"name": "Refrain", "bars": ["C", "C", "F", "A7", "Dm", "G", "C", "C", "A7", "A7", "Dm", "Dm", "G7", "G7", "C", "C"]},
+   {"name": "Couplet 2", "bars": ["C", "G7", "C", "C", "G7", "C", "G", "G", "F", "F", "G", "G", "C", "C", "C", "C"], "repeat": 2},
+   {"name": "Refrain", "bars": ["C", "C", "F", "A7", "Dm", "G", "C", "C", "A7", "A7", "Dm", "Dm", "G7", "G7", "C", "C"]}
+  ],
+  "source": "https://acordes.lacuerda.net/mariachi_vargas_de_tecalitlan/cielito_lindo.shtml",
+  "tempo_source": "https://songbpm.com/@mariachi-vargas-de-tecalitlan/cielito-lindo",
+  "confidence": "medium",
+  "notes": "Vihuela chart transcribed by Dnte Cos, key C, no capo. Bar lengths are estimated at about 4 bars of 3/4 per sung line. The sheet shows chords only for couplet 1 and the refrain. Couplet 2 has no chords, so it reuses the couplet 1 chords. The second refrain is implied, not written. The singers hold notes freely (fermatas). songbpm: 186 BPM in 3, 3:42, key C. The most-voted UG version (Misc Traditional, 359 votes) is simpler: verse C / G7 / C, refrain C7 F / G C / A7 Dm / G7 C. UG suggests a waltz strum D-U-U. The recording runs 3:42, but this chart plays in about 1:45 at 186 BPM. The record probably has longer instrumental passages or held notes (or a slower count) than the sheet shows."
+ },
+ {"id": "la-bamba", "cat": "mx", "title": "La Bamba", "artist": "Ritchie Valens", "capo": 0, "bpm": 150, "beats": 4, "sub": 2, "pattern": "D-DU-UDU",
+  "sections": [
+   {"name": "Intro", "bars": ["C F", "G F", "C F", "G"]},
+   {"name": "Couplet 1", "bars": ["C F", "G F", "C F", "G F", "C F", "G F", "C F", "G F", "C F", "G F", "C F", "G F", "C F", "G F"]},
+   {"name": "Couplet 2", "bars": ["C F", "G F", "C F", "G F", "C F", "G F"]},
+   {"name": "Refrain", "bars": ["C F", "G F", "C F", "G F", "C F", "G F", "C F", "G"]},
+   {"name": "Couplet 3", "bars": ["C F", "G F", "C F", "G F", "C F", "G F", "C F", "G F", "C F", "G F"]},
+   {"name": "Solo", "bars": ["C F", "G F"], "repeat": 8},
+   {"name": "Couplet 4", "bars": ["C F", "G F", "C F", "G F", "C F", "G F", "C F", "G F", "C F", "G F", "C F", "G F", "C F", "G F"]},
+   {"name": "Refrain", "bars": ["C F", "G F", "C F", "G F", "C F", "G F"]},
+   {"name": "Final", "bars": ["C"]}
+  ],
+  "source": "https://tabs.ultimate-guitar.com/tab/ritchie-valens/la-bamba-chords-1048599",
+  "tempo_source": "https://songbpm.com/@ritchie-valens/la-bamba",
+  "confidence": "high",
+  "notes": "UG v2, 684 votes, 4.75 stars, key C, no capo. The sheet has the intro riff tab, which gives one bar of C-F and one bar of G-F. Each sung line is the loop C F | G F. Bar counts are estimated from the lines, but the total (about 80 bars at 150) fits the 2:07 length. The solo is marked 'C F G F x8' on the sheet. The final C is assumed; the sheet ends on the last refrain line. songbpm gives 75 with a 150 double-time option, and Hooktheory gives 157. The sheet has no strum pattern; D-DU-UDU is the usual tutorial pattern."
+ },
+ {"id": "la-llorona", "cat": "mx", "title": "La Llorona", "artist": "Ángela Aguilar (traditional; Chavela Vargas style)", "capo": 0, "bpm": 123, "beats": 3, "sub": 2, "pattern": "B-D-D-",
+  "sections": [
+   {"name": "Couplet 1", "bars": ["Am", "Am", "Dm", "Dm", "Am", "Am", "E", "E", "Am", "Am", "Dm", "Dm", "Am", "Am", "E", "E", "Am", "Am", "G", "G", "F", "F", "E", "E", "Am", "Am", "G", "G", "F", "F", "E", "E"]},
+   {"name": "Refrain", "bars": ["Am", "Dm", "Am", "Am", "E", "E", "E", "E", "Am", "Dm", "Am", "Am", "E", "E", "E", "E", "Am", "Am", "G", "G", "F", "F", "E", "E", "Am", "Am", "G", "G", "F", "F", "E", "E"]},
+   {"name": "Solo", "bars": ["Am", "Am", "Dm", "Dm", "Am", "Am", "E", "E"]},
+   {"name": "Couplet 2", "bars": ["Am", "Am", "Dm", "Dm", "Am", "Am", "E", "E", "Am", "Am", "Dm", "Dm", "Am", "Am", "E", "E", "Am", "Am", "G", "G", "F", "F", "E", "E", "Am", "Am", "G", "G", "F", "F", "E", "E"]},
+   {"name": "Refrain", "bars": ["Am", "Dm", "Am", "Am", "E", "E", "E", "E", "Am", "Dm", "Am", "Am", "E", "E", "E", "E", "Am", "Am", "G", "G", "F", "F", "E", "E", "Am", "Am", "G", "G", "F", "F", "E", "E"]},
+   {"name": "Solo", "bars": ["Am", "Am", "Dm", "Dm", "Am", "Am", "E", "E"]},
+   {"name": "Couplet 3", "bars": ["Am", "Am", "Dm", "Dm", "Am", "Am", "E", "E", "Am", "Am", "Dm", "Dm", "Am", "Am", "E", "E", "Am", "Am", "G", "G", "F", "F", "E", "E", "Am", "Am", "G", "G", "F", "F", "E", "E"]}
+  ],
+  "source": "https://tabs.ultimate-guitar.com/tab/2639025",
+  "tempo_source": "UG sheet strumming metadata (123 BPM, 3/4); songbpm gives 122 BPM in 3 for the Chavela Vargas recording",
+  "confidence": "medium",
+  "notes": "UG Ángela Aguilar v1, 336 votes, 4.87 stars, key Am, no capo. The sheet has no intro chords. The last sung block covers only the couplet part. Bar lengths are estimated at 4 bars of 3/4 per sung line, 2 bars per chord. The sheet's 'Instrumental' (Am Dm Am E) is labelled Solo here. The UG strum is 3 strokes per bar at 123 (accented first beat), mapped to the ranchera B-D-D-. The UG Chavela Vargas version (254 votes) has the same form with A7 before Dm and E7 in places. The lacuerda Chavela sheet matches the same progression."
+ },
+ {"id": "despacito", "cat": "mx", "title": "Despacito", "artist": "Luis Fonsi ft. Daddy Yankee", "capo": 0, "bpm": 89, "beats": 4, "sub": 2, "pattern": "D-DDDDDD",
+  "sections": [
+   {"name": "Intro", "bars": ["Bm", "G", "D", "A"]},
+   {"name": "Couplet 1", "bars": ["Bm", "G", "D", "A", "Bm", "G", "D", "A"]},
+   {"name": "Pré-refrain", "bars": ["Bm", "G", "D", "A", "Bm", "G", "D", "A"]},
+   {"name": "Refrain", "bars": ["Bm", "G", "D", "A", "Bm", "G", "D", "A"]},
+   {"name": "Post-refrain", "bars": ["Bm", "G", "D", "A", "Bm", "G", "D", "A"]},
+   {"name": "Couplet 2", "bars": ["Bm", "G", "D", "A", "Bm", "G", "D", "A"]},
+   {"name": "Pré-refrain", "bars": ["Bm", "G", "D", "A", "Bm", "G", "D", "A"]},
+   {"name": "Refrain", "bars": ["Bm", "G", "D", "A", "Bm", "G", "D", "A"]},
+   {"name": "Post-refrain", "bars": ["Bm", "G", "D", "A", "Bm", "G", "D", "A"]},
+   {"name": "Pont", "bars": ["Bm", "G", "D", "A"]},
+   {"name": "Outro", "bars": ["Bm", "G", "D", "A", "Bm", "G", "D", "A"]},
+   {"name": "Final", "bars": ["Bm"]}
+  ],
+  "source": "https://tabs.ultimate-guitar.com/tab/luis-fonsi/despacito-chords-1932541",
+  "tempo_source": "https://songbpm.com/@luis-fonsi/despacito",
+  "confidence": "high",
+  "notes": "UG v1, 2165 votes, 4.83 stars, key Bm, no capo. The whole song is the loop Bm G D A, one chord per bar. Mapping from the UG labels: the UG [Intro] holds the shouted intro (no chords; I assumed 4 bars) plus Fonsi's first couplet. UG 'Verse 1' is the pre-refrain here. UG 'Verse 2' is Daddy Yankee's couplet. UG 'Pre-Chorus' is the second pre-refrain. UG 'Verse 3' is the short bridge. The total of about 81 bars at 89 BPM fits the 3:48 length. Bar counts are estimated. The UG strum (88 BPM) is in 16ths: D--UD-D-D-DUD-D- (refrain). D-DDDDDD is its 8th-note reduction; the 16th-note upstrokes are dropped."
+ },
+ {"id": "tu-falta-de-querer", "cat": "mx", "title": "Tu Falta de Querer", "artist": "Mon Laferte", "capo": 1, "bpm": 86, "beats": 2, "sub": 3, "pattern": "DDDDDD",
+  "sections": [
+   {"name": "Intro", "bars": ["A", "A", "C#7", "C#7", "D", "D", "E", "E", "A", "A", "E", "E"]},
+   {"name": "Couplet 1", "bars": ["A", "A", "A", "A", "F#", "F#", "F#", "F#", "D", "D", "D", "D", "Dm", "Dm", "Bm", "E", "A", "A", "A", "A", "F#", "F#", "F#", "F#", "D", "D", "D", "D", "Dm", "Dm", "Bm", "E"]},
+   {"name": "Refrain", "bars": ["A", "A", "C#7", "C#7", "D", "D", "D", "D", "Dm", "Dm", "E", "E", "A", "A", "C#7", "C#7", "D", "D", "E", "A"]},
+   {"name": "Couplet 2", "bars": ["A", "A", "A", "A", "F#", "F#", "F#", "F#", "D", "D", "D", "D", "Dm", "Dm", "Bm", "E", "A", "A", "A", "A", "F#", "F#", "F#", "F#", "D", "D", "D", "D", "Dm", "Dm", "Bm", "E"]},
+   {"name": "Refrain", "bars": ["A", "A", "C#7", "C#7", "D", "D", "D", "D", "Dm", "Dm", "E", "E", "A", "A", "C#7", "C#7", "D", "D", "E", "A"]},
+   {"name": "Solo", "bars": ["A", "A", "A", "A", "F#", "F#", "F#", "F#", "D", "D", "D", "D", "Dm", "Dm", "Bm", "E"]},
+   {"name": "Refrain", "bars": ["A", "A", "C#7", "C#7", "D", "D", "D", "D", "Dm", "Dm", "E", "E", "A", "A", "C#7", "C#7", "D", "D", "E", "A"]}
+  ],
+  "source": "https://tabs.ultimate-guitar.com/tab/mon-laferte/tu-falta-de-querer-chords-1827085",
+  "tempo_source": "UG sheet strumming metadata (86 BPM, triplets); Hooktheory gives 87 BPM in Bb (https://www.hooktheory.com/theorytab/view/mon-laferte/tu-falta-de-querer)",
+  "confidence": "high",
+  "notes": "UG v1, 502 votes, 4.89 stars. Chord shapes are in A with capo 1, so it sounds in Bb (matches Hooktheory and songbpm). The feel is 12/8. bpm is the dotted quarter, and each bar here is one 6/8 half of a 12/8 bar. Bar lengths are estimated at about 2 bars of 12/8 per sung line. The UG strum is all downstrokes on triplet eighths, with an accent on the 4th eighth of each half. The lacuerda sheet repeats the last refrain twice and ends on A, but has no Bm and uses C# without the 7. The lyrics on the sheet end where shown; the song may have a longer outro (recording is 4:39)."
+ }
+]
