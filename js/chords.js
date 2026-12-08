@@ -45,7 +45,39 @@ const OPEN = {
   A5:     { frets: 'x022xx', fingers: 'x012xx' },
   D5:     { frets: 'xx023x', fingers: 'xx013x' },
   G5:     { frets: '355xxx', fingers: '134xxx' },
+  Cadd9:  { frets: 'x32033', fingers: 'x21034' },
+  Esus4:  { frets: '022200', fingers: '023400' },
+  Gsus4:  { frets: '330013', fingers: '230014' },
+  'F#7':  { frets: '242322', fingers: '131211', barre: 2 },
+  'F#':   { frets: '244322', fingers: '134211', barre: 2 },
+  'G#m':  { frets: '466444', fingers: '134111', barre: 4 },
+  'C#':   { frets: 'x46664', fingers: 'x12341', barre: 4 },
+  'D#':   { frets: 'x68886', fingers: 'x12341', barre: 6 },
+  'A#m':  { frets: 'x13321', fingers: 'x13421', barre: 1 },
+  'G#':   { frets: '466544', fingers: '134211', barre: 4 },
+  Emaj7:  { frets: '021100', fingers: '031200' },
+  Amaj7:  { frets: 'x02120', fingers: 'x02130' },
+  Dmaj7:  { frets: 'xx0222', fingers: 'xx0111' },
+  Cm7:    { frets: 'x35343', fingers: 'x13121', barre: 3 },
+  Fm7:    { frets: '131111', fingers: '131111', barre: 1 },
+  'C#m7': { frets: 'x46454', fingers: 'x13121', barre: 4 },
+  'G#m7': { frets: '464444', fingers: '131111', barre: 4 },
+  Bb7:    { frets: 'x13131', fingers: 'x13141', barre: 1 },
+  // accords « slash » courants (basse différente)
+  'G/B':  { frets: 'x20033', fingers: 'x10034' },
+  'D/F#': { frets: '200232', fingers: '100243' },
+  'C/G':  { frets: '332010', fingers: '342010' },
+  'C/B':  { frets: 'x22010', fingers: 'x23010' },
+  'C/E':  { frets: '032010', fingers: '032010' },
+  'Am/G': { frets: '302210', fingers: '402310' },
+  'G/F#': { frets: '200003', fingers: '100004' },
+  'F/C':  { frets: 'x33211', fingers: 'x34211', barre: 1 },
+  'Em/D': { frets: 'xx0000', fingers: 'xx0000' },
+  'A/C#': { frets: 'x42220', fingers: 'x41230' },
 };
+
+// Versions plus faciles proposées aux débutants.
+export const EASIER = { F: 'Fmaj7', B: 'B7', Bm: 'Bm7', 'F#m': 'F#m7', Gm: 'Gm7', Cm: 'Cm7', Fm: 'Fm7', Bb: 'Bb7', 'A#': 'Bb7', 'C#m': 'C#m7', 'G#m': 'G#m7' };
 
 const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const FLAT = { Db: 'C#', Eb: 'D#', Gb: 'F#', Ab: 'G#', Bb: 'A#', Cb: 'B', Fb: 'E', 'E#': 'F', 'B#': 'C' };
@@ -103,7 +135,10 @@ export function getShape(name) {
   if (cache.has(name)) return cache.get(name);
   let shape = null;
   const p = parseChord(name);
-  if (p) {
+  const exact = OPEN[name.trim()];
+  if (exact) {
+    shape = { frets: [...exact.frets], fingers: [...exact.fingers], barre: exact.barre || 0, root: p?.root };
+  } else if (p) {
     const key = p.root + p.qual;
     const direct = OPEN[key] || OPEN[key.replace('A#', 'Bb')];
     if (direct) {

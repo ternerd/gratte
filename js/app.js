@@ -1,6 +1,7 @@
 import { SONGS, CATEGORIES, PATTERNS } from './songs.js';
 import { chordSVG, getShape, parseChord, chordHue, ALL_CHORDS, FINGER_COLORS, FINGER_NAMES, CHORD_RE } from './chords.js';
 import { audio, strum, arpeggio, click, tone } from './audio.js';
+import { openGuide } from './guide.js';
 import { startTuner, stopTuner, GUITAR_STRINGS, noteFr } from './tuner.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -116,6 +117,7 @@ function openPlayer(id) {
   const tl = buildTimeline(song);
   P = { song, ...tl, playing: false, t0: 0, slotDur: 0, timer: 0, raf: 0, lastSlot: -99, nextSched: 0, wake: null };
   const chords = uniqueChords(song);
+  const sheet = song.sheet || store.get('sheets', {})[song.id] || '';
   player.innerHTML = `
     <div class="p-head">
       <button class="icon" id="p-close" aria-label="Retour">‹</button>
@@ -127,6 +129,7 @@ function openPlayer(id) {
       <div class="now" id="p-now">
         <div class="now-name" id="p-now-name"></div>
         <div class="now-svg" id="p-now-svg"></div>
+        <div class="now-help">👆 comment le faire</div>
         <div class="now-bar"><i id="p-now-fill"></i></div>
       </div>
       <div class="next">
@@ -154,11 +157,21 @@ function openPlayer(id) {
     <section class="p-info">
       ${song.tip ? `<p class="tip">💡 ${esc(song.tip)}</p>` : ''}
       ${song.capo ? `<p class="tip">📎 <b>Capo case ${song.capo}</b> : pince le capodastre juste derrière la case ${song.capo}. Les schémas comptent les cases à partir du capo. Pas de capo ? Joue sans : ce sera juste un peu plus grave.</p>` : ''}
-      <h3>Les ${chords.length} accords du morceau <small>(touche pour écouter)</small></h3>
+      ${song.source ? `<p class="muted">Accords d’après <a href="${esc(song.source)}" target="_blank" rel="noopener">cette grille</a>${song.notes ? ' · ' + esc(song.notes) : ''}</p>` : ''}
+      <h3>Les ${chords.length} accords du morceau <small>(touche-en un pour voir comment le faire)</small></h3>
       <div class="grid">${chords.map((c) => `<button class="cc" data-chord="${esc(c)}"><b>${esc(c)}</b>${chordSVG(c, { size: 104 })}</button>`).join('')}</div>
       <h3>Rythme de grattage</h3>
       <p class="pat">${[...song.pattern].map((s) => `<span class="${s}">${ARROW[s] || '·'}</span>`).join('')}</p>
       <p class="muted">↓ vers le bas · ↑ vers le haut · ● pouce sur la corde la plus grave de l’accord · rien = on laisse sonner (la main continue de bouger dans le vide).</p>
+      <h3>Paroles avec accords</h3>
+      ${sheet ? `<div class="sheet-tools"><button class="btn" id="p-scroll">⏬ Défilement auto</button><button class="btn" id="p-sheet-edit">✏️ Remplacer</button></div><div class="sheet" id="p-sheet">${renderSheet(sheet)}</div>`
+        : `<p class="muted">Les paroles sont protégées, l’app ne peut pas les fournir. Mais tu peux ouvrir la page du morceau, tout copier et la coller ici : tu auras les paroles avec les accords en couleur (touche un accord pour voir comment le faire).</p>`}
+      <div class="sheet-tools">
+        <a class="btn" href="https://www.ultimate-guitar.com/search.php?search_type=title&value=${encodeURIComponent(song.title + ' ' + song.artist.split(/[(,]/)[0])}" target="_blank" rel="noopener">🔎 Ultimate Guitar</a>
+        <a class="btn" href="https://www.google.com/search?q=${encodeURIComponent(song.title + ' ' + song.artist.split(/[(,]/)[0] + ' acordes')}" target="_blank" rel="noopener">🔎 Google « acordes »</a>
+        ${sheet ? '' : '<button class="btn" id="p-sheet-edit">📋 Coller</button>'}
+      </div>
+      <div id="p-sheet-form" hidden><textarea id="p-sheet-text" rows="8" placeholder="Colle ici la page copiée (paroles + accords)"></textarea><button class="btn big" id="p-sheet-save">Enregistrer</button></div>
       ${song.cat === 'me' ? `<button class="btn danger" id="p-del">Supprimer ce morceau</button> <button class="btn" id="p-edit">Modifier</button>` : ''}
     </section>`;
   player.hidden = false;
@@ -172,7 +185,22 @@ function openPlayer(id) {
   $('#sp-up').onclick = () => changeSpeed(0.05);
   player.querySelectorAll('.tog').forEach((b) => b.addEventListener('click', () => { prefs[b.dataset.pref] = !prefs[b.dataset.pref]; savePrefs(); b.classList.toggle('on', prefs[b.dataset.pref]); }));
   player.querySelectorAll('.tbar').forEach((b) => b.addEventListener('click', () => jumpToBar(+b.dataset.bar)));
-  player.querySelectorAll('.cc').forEach((b) => b.addEventListener('click', () => arpeggio(b.dataset.chord)));
+  player.querySelectorAll('.cc, .sheet .chd').forEach((b) => b.addEventListener('click', () => { pause(); openGuide(b.dataset.chord, { capo: song.capo || 0 }); }));
+  $('#p-now').addEventListener('click', () => { pause(); openGuide(P.curEv.chord, { capo: song.capo || 0 }); });
+  const sheetEdit = $('#p-sheet-edit');
+  if (sheetEdit) sheetEdit.onclick = () => { $('#p-sheet-form').hidden = false; $('#p-sheet-text').value = sheet; $('#p-sheet-text').focus(); };
+  $('#p-sheet-save').onclick = () => {
+    const txt = $('#p-sheet-text').value;
+    if (song.cat === 'me') { const list = mySongs(); const me = list.find((x) => x.id === song.id); if (me) me.sheet = txt; store.set('songs', list); }
+    else { const all = store.get('sheets', {}); if (txt.trim()) all[song.id] = txt; else delete all[song.id]; store.set('sheets', all); }
+    openPlayer(song.id);
+  };
+  let scrollT = 0;
+  $('#p-scroll')?.addEventListener('click', (e) => {
+    if (scrollT) { clearInterval(scrollT); scrollT = 0; e.target.textContent = '⏬ Défilement auto'; return; }
+    e.target.textContent = '⏸ Arrêter le défilement';
+    scrollT = setInterval(() => { if (player.hidden) { clearInterval(scrollT); return; } player.scrollTop += 1; }, 70 / prefs.speed);
+  });
   $('#p-del')?.addEventListener('click', () => { if (confirm('Supprimer « ' + song.title + ' » ?')) { store.set('songs', mySongs().filter((s) => s.id !== song.id)); closePlayer(); renderSongs(); } });
   $('#p-edit')?.addEventListener('click', () => { closePlayer(); go('add'); renderAdd(song); });
   player.scrollTop = 0;
@@ -366,7 +394,7 @@ function renderChords(filter = '') {
   } else {
     body = groups.map((g) => `<h3>${g.name}</h3><div class="grid">${g.list.map(card).join('')}</div>`).join('');
   }
-  view.innerHTML = `<header class="top"><h1>Accords</h1><p>Touche un accord pour l’entendre. Tape n’importe quel nom pour le trouver.</p></header>
+  view.innerHTML = `<header class="top"><h1>Accords</h1><p>Touche un accord : l’app te montre où mettre chaque doigt, étape par étape, et te le fait écouter.</p></header>
     <input class="search" id="ch-q" placeholder="Chercher un accord (ex. Am, F#m, Bb7…)" value="${esc(filter)}" autocapitalize="characters" autocomplete="off">
     <div class="legend card">${[1, 2, 3, 4].map((f) => `<span><b class="dot" style="background:${FINGER_COLORS[f]}">${f}</b>${FINGER_NAMES[f]}</span>`).join('')}</div>
     <div id="ch-body">${body}</div>`;
@@ -376,7 +404,7 @@ function renderChords(filter = '') {
     renderChords(v);
     const n = $('#ch-q'); n.focus(); n.setSelectionRange(v.length, v.length);
   });
-  view.querySelectorAll('.cc').forEach((b) => b.addEventListener('click', () => arpeggio(b.dataset.chord)));
+  view.querySelectorAll('.cc').forEach((b) => b.addEventListener('click', () => openGuide(b.dataset.chord)));
   function card(c) { return `<button class="cc" data-chord="${esc(c)}"><b>${esc(c)}</b>${chordSVG(c, { size: 104 })}</button>`; }
 }
 
@@ -424,6 +452,33 @@ function renderTuner() {
   }
 }
 
+// ——— Feuille paroles + accords (collée par l'utilisateur) ———
+const isChordTok = (t) => CHORD_RE.test(t.replace(/[()]/g, ''));
+function renderSheet(text) {
+  const chordSpan = (c) => `<button class="chd" data-chord="${esc(c)}" style="--h:${chordHue(c)}">${esc(c)}</button>`;
+  return text.split(/\r?\n/).map((raw) => {
+    const line = raw.replace(/\t/g, '    ').replace(/\s+$/, '');
+    if (!line.trim()) return '<div class="sl gap"></div>';
+    if (/^\s*[\[(]?(intro|couplet|verse|refrain|chorus|pont|bridge|pre-?chorus|pré-?refrain|outro|solo|estribillo|coro|verso|puente|final|interlude|instrumental)[^\]]*[\])]?:?\s*$/i.test(line)) return `<div class="sl hd">${esc(line.replace(/[\[\]():]/g, '').trim())}</div>`;
+    // ChordPro : [Am]paroles
+    if (/\[[^\]]{1,10}\]/.test(line) && [...line.matchAll(/\[([^\]]{1,10})\]/g)].some((m) => parseChord(m[1]))) {
+      let ch = '', vis = 0, lyr = '';
+      line.split(/(\[[^\]]{1,10}\])/).forEach((part) => {
+        const m = part.match(/^\[([^\]]{1,10})\]$/);
+        if (m && parseChord(m[1])) { const pad = Math.max(vis ? 1 : 0, lyr.length - vis); ch += ' '.repeat(pad) + chordSpan(m[1]); vis += pad + m[1].length; }
+        else lyr += part;
+      });
+      return `<div class="sl ch">${ch}</div><div class="sl ly">${esc(lyr)}</div>`;
+    }
+    const toks = line.trim().split(/\s+/).filter((t) => !/^(\||x\d+|\d+x|-+|\/+|%)$/i.test(t));
+    if (toks.length && toks.every(isChordTok)) {
+      return `<div class="sl ch">${esc(line).replace(/[^\s|]+/g, (t) => (isChordTok(t) ? chordSpan(t.replace(/[()]/g, '')) : t))}</div>`;
+    }
+    if (/^[eBGDAE]\|/.test(line.trim())) return `<div class="sl tab">${esc(line)}</div>`;
+    return `<div class="sl ly">${esc(line)}</div>`;
+  }).join('');
+}
+
 // ——— Ajouter un morceau ———
 function parseText(text) {
   const sections = [];
@@ -455,7 +510,7 @@ function parseText(text) {
 
 function renderAdd(edit = null) {
   const e = edit || {};
-  const text = edit ? edit.sections.map((s) => `[${s.name}]\n${s.bars.join(' ')}`).join('\n\n') : '';
+  const text = edit?.sheet ? edit.sheet : edit ? edit.sections.map((s) => `[${s.name}]\n${s.bars.join(' ')}`).join('\n\n') : '';
   const patKey = edit ? Object.keys(PATTERNS).find((k) => PATTERNS[k].pattern === edit.pattern) || 'pop' : 'pop';
   view.innerHTML = `<header class="top"><h1>${edit ? 'Modifier' : 'Ajouter un morceau'}</h1>
     <p>Cherche « <i>titre</i> accords » sur Internet (Ultimate Guitar, LaCuerda, Boite à chansons…), copie la page et colle-la ici. L’app garde seulement les accords.</p></header>
@@ -501,6 +556,7 @@ function renderAdd(edit = null) {
       id: edit?.id || 'me-' + Date.now().toString(36), cat: 'me', title, artist: $('#a-artist').value.trim() || 'Ajouté par moi', level: 1,
       bpm: Math.min(220, Math.max(40, +$('#a-bpm').value || 90)), capo: Math.min(11, Math.max(0, +$('#a-capo').value || 0)),
       beats: pat.beats, sub: pat.sub, pattern: pat.pattern, sections,
+      sheet: /[a-zà-ÿ]{3,}/i.test($('#a-text').value.replace(/\[[^\]]*\]/g, '')) ? $('#a-text').value : '',
     };
     const list = mySongs().filter((s) => s.id !== song.id);
     list.push(song);
