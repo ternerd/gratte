@@ -63,6 +63,20 @@ const OPEN = {
   Dadd9:  { frets: 'xx0230', fingers: 'xx0130' },
   Bsus4:  { frets: 'x24452', fingers: 'x13341', barre: 2 },
   'A#dim':{ frets: 'x1202x', fingers: 'x1304x' },
+  // Diminués « de passage » (très courants en musique mexicaine), joués en dim7 près du sillet.
+  'Fdim': { frets: '1x010x', fingers: '1x020x' },
+  'F#dim':{ frets: '2x121x', fingers: '2x131x' },
+  'Gdim': { frets: '3x232x', fingers: '2x131x' },
+  'G#dim':{ frets: '4x343x', fingers: '2x131x' },
+  // Augmentés (« + ») : formes ouvertes pour les 12 notes.
+  'Caug': { frets: 'x32110', fingers: 'x43120' },  'C#aug':{ frets: 'x4322x', fingers: 'x4312x' },
+  'Daug': { frets: 'xx0332', fingers: 'xx0231' },  'D#aug':{ frets: 'xx1003', fingers: 'xx1003' },
+  'Eaug': { frets: '032110', fingers: '043120' },  'Faug': { frets: 'xx3221', fingers: 'xx4231' },
+  'F#aug':{ frets: 'xx4332', fingers: 'xx4231' },  'Gaug': { frets: '321003', fingers: '321004' },
+  'G#aug':{ frets: '4x2110', fingers: '4x3120' },  'Aaug': { frets: 'x03221', fingers: 'x04231' },
+  'A#aug':{ frets: 'x10332', fingers: 'x10342' },  'Baug': { frets: 'x21003', fingers: 'x21003' },
+  'Eb':   { frets: 'xx1343', fingers: 'xx1243' },
+  'D#7':  { frets: 'xx1323', fingers: 'xx1324' },  'Eb7':  { frets: 'xx1323', fingers: 'xx1324' },
   'D#dim':{ frets: 'xx1212', fingers: 'xx1324' },
   'F#m7b5':{ frets: '2x221x', fingers: '2x341x' },
   'C#m7b5':{ frets: 'x4545x', fingers: 'x1324x' },
@@ -81,7 +95,7 @@ const OPEN = {
   'F#':   { frets: '244322', fingers: '134211', barre: 2 },
   'G#m':  { frets: '466444', fingers: '134111', barre: 4 },
   'C#':   { frets: 'x46664', fingers: 'x12341', barre: 4 },
-  'D#':   { frets: 'x68886', fingers: 'x12341', barre: 6 },
+  'D#':   { frets: 'xx1343', fingers: 'xx1243' },
   'A#m':  { frets: 'x13321', fingers: 'x13421', barre: 1 },
   'G#':   { frets: '466544', fingers: '134211', barre: 4 },
   Emaj7:  { frets: '021100', fingers: '031200' },
@@ -126,9 +140,9 @@ const A_SHAPE = {
   9: ['x02020', 'x13141'],
 };
 
-const QUAL_ALIAS = { mMaj7: 'm', mmaj7: 'm', min: 'm', mi: 'm', '-': 'm', maj: '', M: '', M7: 'maj7', 'Δ': 'maj7', 'ø': 'm7b5', sus: 'sus4', m9: 'm7', maj9: 'maj7', m6: 'm', 11: '7', 13: '7', 'add2': 'add9', 2: 'sus2', aug: '' };
+const QUAL_ALIAS = { mMaj7: 'm', mmaj7: 'm', min: 'm', mi: 'm', '-': 'm', maj: '', M: '', M7: 'maj7', 'Δ': 'maj7', 'ø': 'm7b5', sus: 'sus4', m9: 'm7', maj9: 'maj7', m6: 'm', 11: '7', 13: '7', 'add2': 'add9', 2: 'sus2', '+': 'aug', '7#5': 'aug' };
 
-export const CHORD_RE = /^(Do|Ré|Re|Mi|Fa|Sol|La|Si|[A-G])(#|b)?(mMaj7|mmaj7|m7b5|maj7|maj9|min|maj|sus4|sus2|sus|add9|add2|dim7|dim|aug|m9|m7|m6|m|M7|M|7sus4|7|9|6|5|11|13|2|-|ø|Δ)?(\/[A-G](#|b)?)?$/;
+export const CHORD_RE = /^(Do|Ré|Re|Mi|Fa|Sol|La|Si|[A-G])(#|b)?(mMaj7|mmaj7|m7b5|maj7|maj9|min|maj|sus4|sus2|sus|add9|add2|dim7|dim|aug|7#5|\+|m9|m7|m6|m|M7|M|7sus4|7|9|6|5|11|13|2|-|ø|Δ)?(\/[A-G](#|b)?)?$/;
 
 // Renvoie { root, qual } normalisés, ou null si ce n'est pas un accord.
 export function parseChord(name) {
@@ -255,14 +269,14 @@ export function chordSVG(name, { size = 160, showNames = true } = {}) {
   const minF = nums.length ? Math.min(...nums) : 0;
   const start = maxF > 4 ? minF : 1; // première case affichée
   const rows = 4;
-  const W = 120, H = 150;
+  const W = 128, H = 150;
   const left = 15, right = 105, top = 28, bottom = 128;
   const sx = (i) => left + (i * (right - left)) / 5;
   const fy = (r) => top + (r * (bottom - top)) / rows;
   let s = `<svg viewBox="0 0 ${W} ${H}" width="${size}" height="${(size * H) / W}" class="chord-svg" role="img" aria-label="Accord ${name}">`;
   // sillet ou numéro de case
   if (start === 1) s += `<rect x="${left - 1}" y="${top - 5}" width="${right - left + 2}" height="5" rx="1.5" fill="#F5EFE6"/>`;
-  else s += `<text x="${right + 4}" y="${fy(0.5) + 4}" font-size="11" fill="#C9BFB2" font-weight="700">${start}</text>`;
+  else s += `<text x="${right + 10}" y="${fy(0.5) + 4}" font-size="11" fill="#C9BFB2" font-weight="700">${start}</text>`;
   for (let r = 0; r <= rows; r++) s += `<line x1="${left}" x2="${right}" y1="${fy(r)}" y2="${fy(r)}" stroke="#6E6474" stroke-width="1.4"/>`;
   for (let i = 0; i < 6; i++) s += `<line x1="${sx(i)}" x2="${sx(i)}" y1="${top}" y2="${bottom}" stroke="#B8AEA2" stroke-width="${2.4 - i * 0.3}"/>`;
   // barré

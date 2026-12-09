@@ -276,15 +276,15 @@ export const SONGS = [
   "cat": "mx",
   "title": "Beretta (De Los Cerros La Escuela)",
   "artist": "El De Las R's",
-  "level": 1,
+  "level": 2,
   "bpm": 124,
   "capo": 0,
   "beats": 2,
   "sub": 3,
   "pattern": "B-DUDU",
-  "tip": "Version d’El De Las R’s (grille peu notée en ligne). Le Fm, le Cm et le Gm sont des barrés.",
+  "tip": "Version d’El De Las R’s, en Do mineur comme le disque. Le Fm, le Cm et le Gm sont des barrés. Au refrain, le C+ et le F#dim sont des accords « de passage » très courts qui donnent la couleur corrido : touche-les pour voir les doigts.",
   "source": "https://tabs.ultimate-guitar.com/tab/es-de-las-rs/beretta-chords-6517814",
-  "notes": "grille peu notée, à vérifier à l’oreille",
+  "notes": "durées des mesures estimées",
   "sections": [
    {
     "name": "Intro",
@@ -312,11 +312,16 @@ export const SONGS = [
    {
     "name": "Refrain",
     "bars": [
+     "Cm",
+     "C+",
      "Fm",
-     "Fm",
-     "G Gm",
+     "F#dim",
+     "G7",
+     "G7",
+     "Cm",
      "Cm"
-    ]
+    ],
+    "repeat": 2
    },
    {
     "name": "Solo",
@@ -344,11 +349,16 @@ export const SONGS = [
    {
     "name": "Refrain",
     "bars": [
+     "Cm",
+     "C+",
      "Fm",
-     "Fm",
-     "G",
+     "F#dim",
+     "G7",
+     "G7",
+     "Cm",
      "Cm"
-    ]
+    ],
+    "repeat": 2
    },
    {
     "name": "Final",

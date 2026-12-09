@@ -5,7 +5,7 @@ order = {'mx': ['ella-baila-sola','lady-gaga','beretta-el-de-las-rs','tu-falta-d
 TIPS = {
  'ella-baila-sola': 'Capo case 1. Rythme ternaire de corrido : pouce sur la basse puis grattage. Commence à 70 %.',
  'lady-gaga': 'Une seule boucle (Em D C Am) pendant tout le morceau. Capo 1 pour sonner comme le disque.',
- 'beretta-el-de-las-rs': 'Version d’El De Las R’s (grille peu notée en ligne). Le Fm, le Cm et le Gm sont des barrés.',
+ 'beretta-el-de-las-rs': 'Version d’El De Las R’s, en Do mineur comme le disque. Le Fm, le Cm et le Gm sont des barrés. Au refrain, le C+ et le F#dim sont des accords « de passage » très courts qui donnent la couleur corrido : touche-les pour voir les doigts.',
  'tu-falta-de-querer': 'Capo case 1. Rythme ternaire lent, tous les coups vers le bas.',
  'despacito': 'Bm G D A pendant toute la chanson. Le Bm est un barré.',
  'la-bamba': 'C F G F en boucle, rapide. Deux accords par mesure.',
