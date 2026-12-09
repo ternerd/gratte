@@ -198,7 +198,7 @@ export const OPEN_MIDI = [40, 45, 50, 55, 59, 64];
 export const STRING_NAMES = ['Mi', 'La', 'Ré', 'Sol', 'Si', 'mi'];
 
 // ——— Ma guitare : accordage et corde 6 ———
-// tune : 0 standard, -1 un demi-ton plus bas, -2 un ton plus bas.
+// tune : 0 standard, -1/-2 plus bas, +1/+2 « capo virtuel » (cordes montées).
 // s6 : 'normal', 'octave' (corde fine accordée une octave plus haut), 'mute' (on ne la joue pas).
 export const GUITAR = { tune: 0, s6: 'normal' };
 export function setGuitar(cfg) { Object.assign(GUITAR, cfg); }

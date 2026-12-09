@@ -114,8 +114,9 @@ function easiest(song) {
 function songCfg(song) {
   const saved = store.get('songcfg', {})[song.id];
   if (saved) return saved;
-  const c0 = song.capo || 0;
-  if (guitar.tune === 0 && (guitar.hasCapo || c0 === 0)) return { capo: c0, t: 0 };
+  // Accordage décalé (capo virtuel ou plus bas) : mêmes accords, capo ajusté si c'est possible.
+  const c0 = (song.capo || 0) - guitar.tune;
+  if (c0 >= 0 && (guitar.hasCapo || c0 === 0)) return { capo: c0, t: 0 };
   const b = bestSamePitch(song);
   return { capo: b.capo, t: b.t };
 }
@@ -202,6 +203,13 @@ function openPlayer(id, keepScroll = false) {
       <p class="cfg-pitch ${diff === 0 ? 'ok' : ''}">${diff === 0 ? '✓ Même hauteur que le disque : tu peux jouer par-dessus la chanson.' : `${Math.abs(diff) === 2 ? 'Un ton' : Math.abs(diff) === 1 ? 'Un demi-ton' : Math.abs(diff) + ' demi-tons'} plus ${diff < 0 ? 'grave' : 'aigu'} que le disque.`}</p>
       <div class="cfg-btns"><button class="btn" data-cfg="same">🎯 Comme le disque, le plus simple</button><button class="btn" data-cfg="easy">😌 Les accords les plus faciles</button>${store.get('songcfg', {})[base.id] ? '<button class="btn" data-cfg="reset">↺ Version d’origine</button>' : ''}</div>
       <p class="muted">Pas de capo ? Mets « aucun » : l’app change les accords pour que ça sonne pareil. Enlever le capo = l’app décale les accords à sa place.</p>
+      ${base.capo && base.capo <= 2 && guitar.tune !== base.capo ? `<button class="btn" id="p-vcapo">🎸 Accorder ma guitare comme avec un capo case ${base.capo} (sans pince, mêmes accords)</button>` : ''}
+      ${guitar.tune > 0 ? `<p class="muted">Ta guitare est accordée « capo virtuel case ${guitar.tune} » (onglet Accordeur).</p>` : ''}
+    </section>
+    <section class="card orig">
+      <h3>🎧 La vraie chanson</h3>
+      <p>L’app ne joue que <b>la guitare rythmique</b> (les accords). Le disque a en plus la voix, la guitare solo (le requinto), la basse et la batterie : c’est normal que ça ne sonne pas pareil. Le bon test, c’est de lancer la vraie chanson et de gratter par-dessus. ${diff === 0 ? 'Avec ces réglages, tes accords tombent juste sur le disque.' : ''}</p>
+      <a class="btn" href="https://www.youtube.com/results?search_query=${encodeURIComponent(base.artist + ' ' + base.title)}" target="_blank" rel="noopener">▶ Écouter sur YouTube</a>
     </section>
     <div class="countin" id="p-countin"></div>
     <section class="p-info">
@@ -227,6 +235,13 @@ function openPlayer(id, keepScroll = false) {
   player.hidden = false;
   document.body.classList.add('playing-open');
   $('#p-capo').onclick = () => $('#p-cfg').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  $('#p-vcapo')?.addEventListener('click', () => {
+    guitar.tune = base.capo;
+    saveGuitar();
+    const all = store.get('songcfg', {}); delete all[base.id]; store.set('songcfg', all);
+    closePlayer();
+    go('tuner');
+  });
   player.querySelectorAll('[data-cfg]').forEach((b) => b.addEventListener('click', () => {
     const a = b.dataset.cfg;
     let c = { ...cfg };
@@ -490,13 +505,17 @@ function renderTuner() {
       <h3 class="mt0">🎸 Ma guitare</h3>
       <div class="lbl">Accordage</div>
       <div class="segs">${seg('tune', 0, 'Standard')}${seg('tune', -1, '½ ton plus bas')}${seg('tune', -2, '1 ton plus bas')}</div>
+      <div class="lbl">Capo virtuel <small>(ta guitare sonne comme avec la pince, sans la pince)</small></div>
+      <div class="segs">${seg('tune', 1, 'Comme capo case 1')}${seg('tune', 2, 'Comme capo case 2')}</div>
+      ${guitar.tune > 0 ? `<p class="s6help">Toutes les cordes sont montées d’${guitar.tune === 1 ? 'un demi-ton' : 'un ton'} : les notes de l’accordeur ci-dessous ont changé, accorde chaque corde dessus. Ensuite, un morceau « capo case ${guitar.tune} » se joue <b>sans pince avec les mêmes accords</b>, et l’app adapte les autres morceaux pour qu’ils restent à la hauteur du disque.</p>
+        <p class="muted">⚠️ Monter les cordes les tend plus : tourne doucement, petit à petit.${guitar.tune === 2 ? ' Un ton plus haut, c’est la limite : avec des cordes vieilles, une corde peut casser.' : ''} Pour un capo case 3 ou plus, n’accorde pas plus haut : mets le capo sur « aucun » dans le morceau et l’app change les accords à la place. Pour revenir à la normale, choisis « Standard » et réaccorde.</p>` : ''}
       <div class="lbl">Corde 6 <small>(celle tout en haut quand tu joues)</small></div>
       <div class="segs s6">${seg('s6', 'normal', 'Normale (la grosse)')}${seg('s6', 'e4', 'Fine, comme la corde 1')}${seg('s6', 'e3', 'Moyenne (Si ou Sol)')}${seg('s6', 'mute', 'Je ne la joue pas')}</div>
       ${guitar.s6 !== 'normal' ? `<p class="s6help">${S6_HELP[guitar.s6]}</p><p class="muted">⚠️ Ne monte jamais une corde fine jusqu’au Mi grave : elle est trop molle pour cette note, c’est pour ça qu’elle « fait du son mais pas le bon ». Une vraie corde Mi grave (n°6, environ 2 à 5 €) règle tout.</p>` : ''}
       <div class="lbl">Capodastre (la pince)</div>
       <div class="segs">${seg('hasCapo', true, 'J’en ai un')}${seg('hasCapo', false, 'Je n’en ai pas')}</div>
       ${guitar.hasCapo ? '' : '<p class="muted">Les morceaux avec capo sont automatiquement réécrits sans capo, à la même hauteur que le disque.</p>'}
-      ${guitar.tune ? `<p class="muted">Accordée ${guitar.tune === -1 ? 'un demi-ton' : 'un ton'} plus bas : l’app décale les accords des morceaux pour rester à la hauteur du disque.</p>` : ''}
+      ${guitar.tune < 0 ? `<p class="muted">Accordée ${guitar.tune === -1 ? 'un demi-ton' : 'un ton'} plus bas : l’app décale les accords des morceaux pour rester à la hauteur du disque.</p>` : ''}
     </section>
     <section class="tuner card">
       <div class="segs" id="t-mode"><button class="seg on" data-m="auto">Auto</button><button class="seg" data-m="manual">Je choisis la corde</button></div>
