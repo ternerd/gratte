@@ -1,6 +1,6 @@
 import { SONGS, CATEGORIES, PATTERNS } from './songs.js';
 import { isNC, setGuitar, transposeChord, chordDifficulty, chordSVG, getShape, parseChord, chordHue, ALL_CHORDS, FINGER_COLORS, FINGER_NAMES, CHORD_RE } from './chords.js';
-import { audio, strum, arpeggio, click, tone } from './audio.js';
+import { audio, strum, arpeggio, click, tone, setInstrument, preloadSound, INSTRUMENTS } from './audio.js';
 import { openGuide } from './guide.js';
 import { startTuner, stopTuner, tuningTargets, midiName, noteFr } from './tuner.js';
 
@@ -17,6 +17,7 @@ let prefs = store.get('prefs', { speed: 0.75, sound: true, click: true, loop: tr
 const savePrefs = () => store.set('prefs', prefs);
 let guitar = store.get('guitar', { tune: 0, s6: 'normal', hasCapo: true });
 setGuitar(guitar);
+setInstrument(prefs.inst || 'steel');
 const saveGuitar = () => { store.set('guitar', guitar); setGuitar(guitar); };
 const mySongs = () => store.get('songs', []);
 const allSongs = () => [...SONGS, ...mySongs()];
@@ -196,6 +197,7 @@ function openPlayer(id, keepScroll = false) {
       <button class="tog ${prefs.click ? 'on' : ''}" data-pref="click">🥁 Métronome</button>
       <button class="tog ${prefs.loop ? 'on' : ''}" data-pref="loop">🔁 Boucle</button>
     </div>
+    <div class="inst"><small>Son</small><div class="segs">${Object.entries(INSTRUMENTS).filter(([k]) => k !== 'synth').map(([k, l]) => `<button class="seg ${(prefs.inst || 'steel') === k ? 'on' : ''}" data-inst="${k}">${l}</button>`).join('')}</div></div><small class="credit">Docerola = la 12 cordes des corridos. Sons de vraie guitare : FluidR3_GM (Frank Wen), licence CC BY 3.0.</small></div>
     <section class="card cfg" id="p-cfg">
       <h3>🎚️ Capo &amp; tonalité</h3>
       <div class="cfg-row"><span>Capo <small>(la pince)</small></span><div class="step"><button class="icon" data-cfg="capo-" aria-label="Capo plus bas">−</button><b>${cfg.capo ? 'case ' + cfg.capo : 'aucun'}</b><button class="icon" data-cfg="capo+" aria-label="Capo plus haut">+</button></div></div>
@@ -234,6 +236,11 @@ function openPlayer(id, keepScroll = false) {
     </section>`;
   player.hidden = false;
   document.body.classList.add('playing-open');
+  player.querySelectorAll('[data-inst]').forEach((b) => b.addEventListener('click', () => {
+    prefs.inst = b.dataset.inst; savePrefs(); setInstrument(prefs.inst);
+    player.querySelectorAll('[data-inst]').forEach((x) => x.classList.toggle('on', x === b));
+    preloadSound().then(() => { if (!P?.playing) strum(P.curEv?.chord && !isNC(P.curEv.chord) ? P.curEv.chord : 'G', 'D', 0, { capo: P.song.capo || 0 }); });
+  }));
   $('#p-capo').onclick = () => $('#p-cfg').scrollIntoView({ behavior: 'smooth', block: 'center' });
   $('#p-vcapo')?.addEventListener('click', () => {
     guitar.tune = base.capo;
@@ -258,6 +265,7 @@ function openPlayer(id, keepScroll = false) {
   }));
   showChordAt(0, true);
   updateSpeed();
+  preloadSound();
   $('#p-close').onclick = closePlayer;
   $('#p-play').onclick = () => (P.playing ? pause() : play());
   $('#p-restart').onclick = () => { const was = P.playing; pause(); P.pos = 0; showChordAt(0, true); if (was) play(); };
@@ -302,7 +310,7 @@ function closePlayer() {
 const bpmNow = () => Math.round(P.song.bpm * prefs.speed);
 function updateSpeed() {
   $('#sp-val').textContent = Math.round(prefs.speed * 100) + ' %';
-  $('#sp-bpm').textContent = bpmNow() + ' bpm';
+  $('#sp-bpm').textContent = prefs.speed === 1 ? 'vitesse du disque' : prefs.speed < 1 ? 'plus lent que le disque' : 'plus vite que le disque';
 }
 function changeSpeed(d) {
   const ac = audio();
@@ -349,6 +357,13 @@ function showChordAt(slot, force) {
 
 async function play() {
   const ac = audio();
+  if (P.starting || P.playing) return;
+  // Laisse le temps aux échantillons de guitare d'arriver (première fois seulement).
+  const me = P;
+  me.starting = true;
+  await Promise.race([preloadSound(), new Promise((r) => setTimeout(r, 2500))]);
+  me.starting = false;
+  if (P !== me) return;
   P.slotDur = 60 / (P.song.bpm * prefs.speed) / P.song.sub;
   const startSlot = P.pos || 0;
   const countIn = startSlot === 0 ? P.song.beats * P.song.sub : 0; // une mesure de décompte au début
