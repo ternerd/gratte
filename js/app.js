@@ -509,8 +509,9 @@ const S6_HELP = {
   normal: '',
   e4: 'Ta corde fine se règle sur <b>Mi aigu</b>, exactement comme la corde 1. Elle a sa tension normale, et tous les accords restent justes (mêmes notes, plus aiguës).',
   e3: 'Ta corde moyenne se règle sur <b>Mi médium</b>, la même note que la corde 4 (Ré) appuyée case 2. Les accords restent justes. Si elle frise ou sonne molle, choisis « Je ne la joue pas ».',
-  mute: 'La corde 6 devient ✕ sur tous les schémas : l’app ne la joue plus et te dit de gratter à partir de la corde 5. Les accords sonnent un peu moins graves mais restent justes.',
+  mute: 'La corde 6 devient ✕ sur tous les schémas : l’app te dit de gratter à partir de la corde 5. Tes accords sonnent un peu moins graves mais restent justes.',
 };
+const S6_NOTE = 'Le son de l’app reste celui d’une guitare complète (avec la vraie corde grave), pour ressembler au disque. Seuls les schémas et l’accordeur suivent ta guitare.';
 function renderTuner() {
   const T = tuningTargets();
   const seg = (g, v, label, extra = '') => `<button class="seg ${String(guitar[g]) === String(v) ? 'on' : ''}" data-g="${g}" data-v="${v}">${label}${extra}</button>`;
@@ -526,7 +527,7 @@ function renderTuner() {
         <p class="muted">⚠️ Monter les cordes les tend plus : tourne doucement, petit à petit.${guitar.tune === 2 ? ' Un ton plus haut, c’est la limite : avec des cordes vieilles, une corde peut casser.' : ''} Pour un capo case 3 ou plus, n’accorde pas plus haut : mets le capo sur « aucun » dans le morceau et l’app change les accords à la place. Pour revenir à la normale, choisis « Standard » et réaccorde.</p>` : ''}
       <div class="lbl">Corde 6 <small>(celle tout en haut quand tu joues)</small></div>
       <div class="segs s6">${seg('s6', 'normal', 'Normale (la grosse)')}${seg('s6', 'e4', 'Fine, comme la corde 1')}${seg('s6', 'e3', 'Moyenne (Si ou Sol)')}${seg('s6', 'mute', 'Je ne la joue pas')}</div>
-      ${guitar.s6 !== 'normal' ? `<p class="s6help">${S6_HELP[guitar.s6]}</p><p class="muted">⚠️ Ne monte jamais une corde fine jusqu’au Mi grave : elle est trop molle pour cette note, c’est pour ça qu’elle « fait du son mais pas le bon ». Une vraie corde Mi grave (n°6, environ 2 à 5 €) règle tout.</p>` : ''}
+      ${guitar.s6 !== 'normal' ? `<p class="s6help">${S6_HELP[guitar.s6]} ${S6_NOTE}</p><p class="muted">⚠️ Ne monte jamais une corde fine jusqu’au Mi grave : elle est trop molle pour cette note, c’est pour ça qu’elle « fait du son mais pas le bon ». Une vraie corde Mi grave (n°6, environ 2 à 5 €) règle tout.</p>` : ''}
       <div class="lbl">Capodastre (la pince)</div>
       <div class="segs">${seg('hasCapo', true, 'J’en ai un')}${seg('hasCapo', false, 'Je n’en ai pas')}</div>
       ${guitar.hasCapo ? '' : '<p class="muted">Les morceaux avec capo sont automatiquement réécrits sans capo, à la même hauteur que le disque.</p>'}

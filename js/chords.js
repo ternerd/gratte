@@ -227,6 +227,13 @@ export function playShape(name) {
   return { ...sh, frets: ['x', ...sh.frets.slice(1)], fingers: ['x', ...sh.fingers.slice(1)], s6muted: true };
 }
 
+// Notes jouées par le haut-parleur : une guitare normale (vraie corde de Mi grave), pour sonner comme le disque,
+// quel que soit l'état de la corde 6 de l'utilisateur. Seul l'accordage (capo virtuel, plus bas) est suivi.
+export function soundMidi(name, capo = 0) {
+  const sh = getShape(name);
+  if (sh.nc) return sh.frets.map(() => null);
+  return sh.frets.map((f, i) => (f === 'x' ? null : OPEN_MIDI[i] + GUITAR.tune + +f + capo));
+}
 export function shapeMidi(shape, capo = 0) {
   return shape.frets.map((f, i) => (f === 'x' ? null : stringMidi(i) + +f + capo));
 }

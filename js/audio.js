@@ -1,6 +1,6 @@
 // Son de guitare : échantillons d'une vraie guitare enregistrée (FluidR3_GM, CC BY 3.0),
 // une note par fichier, chargés à la demande. Synthèse Karplus-Strong en secours le temps du chargement.
-import { playShape, shapeMidi } from './chords.js';
+import { soundMidi } from './chords.js';
 
 let ctx = null;
 let master = null;
@@ -138,7 +138,7 @@ const jitter = (a) => (Math.random() * 2 - 1) * a;
 export function strum(name, dir = 'D', when = 0, { capo = 0, accent = 1 } = {}) {
   audio();
   const t = Math.max(when || 0, ctx.currentTime + 0.02);
-  const notes = shapeMidi(playShape(name), capo);
+  const notes = soundMidi(name, capo);
   const played = notes.map((m, i) => ({ m, i })).filter((n) => n.m !== null);
   if (!played.length) return;
   if (name !== lastChord) { stopAll(t, 0.03); lastChord = name; }
@@ -160,7 +160,7 @@ export function strum(name, dir = 'D', when = 0, { capo = 0, accent = 1 } = {}) 
 export function arpeggio(name, capo = 0) {
   audio();
   const t = ctx.currentTime + 0.03;
-  const notes = shapeMidi(playShape(name), capo).map((m, i) => ({ m, i })).filter((n) => n.m !== null);
+  const notes = soundMidi(name, capo).map((m, i) => ({ m, i })).filter((n) => n.m !== null);
   stopAll(t, 0.03);
   lastChord = null;
   notes.forEach((n, k) => hitString(n.i, n.m, t + k * 0.16, 0.3));
