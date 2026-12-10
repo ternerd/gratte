@@ -1842,6 +1842,41 @@ export const SONGS = [
   ]
  },
  {
+  "id": "arles-romance",
+  "cat": "tt",
+  "title": "Arles Romance",
+  "artist": "LucasGitanoFamily",
+  "level": 2,
+  "bpm": 80,
+  "capo": 0,
+  "beats": 4,
+  "sub": 4,
+  "pattern": "DUDUD--UDUDUD--U",
+  "tip": "Rumba gitane (flamenco), d’après la partition officielle. Rythme en doubles croches : 4 coups rapides, puis 2 coups (temps 2), 4 coups, 2 coups (temps 4). Em9 = Mi mineur à 4 doigts : touche-le pour voir les doigts. Commence à 60 %.",
+  "source": "https://lucasgf.sellfy.store/p/arles-romance-lucasgitanofamily/",
+  "notes": "Partition officielle (page 1) : tempo 80, accordage standard, sans capo, Intro puis Em9 et Am7 sont sûrs. D7, G et B7 suivent dans l’ordre de la partition, mais leur durée (1 mesure chacun) est supposée. La suite du morceau (C/A, C, Am, B7b9, Cmaj7/A, Csus2) est sur les pages suivantes.",
+  "sections": [
+   {
+    "name": "Intro (arpège)",
+    "bars": [
+     "Em9",
+     "Em9"
+    ]
+   },
+   {
+    "name": "Thème",
+    "bars": [
+     "Em9",
+     "Am7",
+     "D7",
+     "G",
+     "B7"
+    ],
+    "repeat": 2
+   }
+  ]
+ },
+ {
   "id": "someone-you-loved",
   "cat": "tt",
   "title": "Someone You Loved",

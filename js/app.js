@@ -183,7 +183,7 @@ function openPlayer(id, keepScroll = false) {
         <div class="next-count" id="p-next-count"></div>
       </div>
     </div>
-    <div class="lane" id="p-lane" style="--n:${tl.spb}">
+    <div class="lane ${tl.spb > 12 ? 'dense' : ''}" id="p-lane" style="--n:${tl.spb}">
       ${[...song.pattern].map((s, i) => `<div class="beat ${s}" data-i="${i}"><span>${ARROW[s]}</span><small>${countLabel(i, song)}</small></div>`).join('')}
     </div>
     <div class="timeline" id="p-tl">${tl.bars.map((b, i) => `<button class="tbar" data-bar="${i}">${b.chords.map((c) => `<span style="--h:${chordHue(c)}">${isNC(c) ? '🤫' : esc(c)}</span>`).join('')}</button>`).join('')}</div>
@@ -296,6 +296,7 @@ function openPlayer(id, keepScroll = false) {
 
 function countLabel(i, song) {
   if (song.sub === 3) return String(i + 1);
+  if (song.sub === 4) return i % 4 === 0 ? String(i / 4 + 1) : i % 4 === 2 ? 'et' : '';
   return i % 2 ? 'et' : String(i / 2 + 1);
 }
 

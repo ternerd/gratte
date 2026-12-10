@@ -1,6 +1,6 @@
 import json, glob, sys
 order = {'mx': ['ella-baila-sola','lady-gaga','beretta-el-de-las-rs','tu-falta-de-querer','despacito','la-bamba','el-rey','amor-eterno','si-nos-dejan','besame-mucho','cielito-lindo','la-llorona'],
-         'tt': ['someone-you-loved','riptide','perfect','another-love','die-with-a-smile','sweater-weather','let-her-go','zombie','creep','stand-by-me','hallelujah','wonderwall'],
+         'tt': ['arles-romance','someone-you-loved','riptide','perfect','another-love','die-with-a-smile','sweater-weather','let-her-go','zombie','creep','stand-by-me','hallelujah','wonderwall'],
          'an': ['blue-bird','silhouette','gurenge','unravel','we-are','kaikai-kitan','idol-yoasobi']}
 TIPS = {
  'ella-baila-sola': 'Capo case 1. Rythme ternaire de corrido : pouce sur la basse puis grattage. Commence à 70 %.',
@@ -15,6 +15,7 @@ TIPS = {
  'besame-mucho': 'Capo case 4. Boléro : une basse puis des coups légers.',
  'cielito-lindo': 'Valse mariachi à 3 temps, en Do.',
  'la-llorona': 'Valse lente en La mineur, 3 temps.',
+ 'arles-romance': 'Rumba gitane (flamenco), d’après la partition officielle. Rythme en doubles croches : 4 coups rapides, puis 2 coups (temps 2), 4 coups, 2 coups (temps 4). Em9 = Mi mineur à 4 doigts : touche-le pour voir les doigts. Commence à 60 %.',
  'someone-you-loved': 'Capo case 1. C G Am F, un accord par mesure, presque toute la chanson.',
  'riptide': 'Capo case 1. Am et G partagent une mesure, puis C une mesure entière.',
  'perfect': 'Capo case 1. Ternaire lent : 6 coups vers le bas par mesure.',
@@ -52,7 +53,7 @@ for cat, ids in order.items():
         out.append({k: v for k, v in {
             'id': i, 'cat': cat, 'title': s['title'], 'artist': s['artist'], 'level': level,
             'bpm': s['bpm'], 'capo': s.get('capo', 0), 'beats': s['beats'], 'sub': s['sub'], 'pattern': s['pattern'],
-            'tip': TIPS.get(i, ''), 'source': s.get('source', ''), 'notes': NOTE.get(s.get('confidence', ''), ''),
+            'tip': TIPS.get(i, ''), 'source': s.get('source', ''), 'notes': s.get('notes_fr') or NOTE.get(s.get('confidence', ''), ''),
             'sections': s['sections']}.items()})
         assert len(s['pattern']) == s['beats'] * s['sub'], (i, s['pattern'])
 missing = [i for ids in order.values() for i in ids if i not in songs]

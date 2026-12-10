@@ -27,6 +27,7 @@ const OPEN = {
   G7:     { frets: '320001', fingers: '320001' },
   Em7:    { frets: '022033', fingers: '012034' },
   Am7:    { frets: 'x02010', fingers: 'x02010' },
+  Em9:    { frets: '024032', fingers: '014032' },
   Dm7:    { frets: 'xx0211', fingers: 'xx0211' },
   Gm7:    { frets: '353333', fingers: '131111', barre: 3 },
   Cmaj7:  { frets: 'x32000', fingers: 'x32000' },
