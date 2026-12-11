@@ -264,3 +264,28 @@ button.capo.off { background: var(--card2); color: var(--text); }
 .inst .seg { font-size: 12.5px; padding: 8px 6px; }
 .inst .credit { margin: 6px 0 0; font-size: 11.5px; color: var(--muted); opacity: .8; }
 .lane.dense { gap: 2px; } .lane.dense .beat { border-radius: 6px; height: 52px; } .lane.dense .beat span { font-size: 17px; } .lane.dense .beat small { font-size: 9px; }
+/* ——— Manche horizontal partout (v10) ——— */
+.stage { grid-template-columns: 1fr; gap: 8px; }
+.now { padding: 10px 10px 14px; justify-items: stretch; }
+.now-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.now-top .now-help { margin: 0; text-align: right; }
+.now-svg { margin-top: 4px; width: 100%; }
+.fsteps { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.fsteps li { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; }
+.fsteps li .dot { flex: none; }
+.fsteps li.from { color: var(--muted); font-weight: 600; font-size: 13.5px; }
+.next { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 8px; padding: 6px 10px 6px 12px; justify-items: start; }
+.next-info { display: grid; gap: 2px; }
+.next-svg { width: 100%; max-width: 230px; justify-self: end; }
+.grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.cc { padding: 8px 6px 6px; }
+.cc .neck { width: 100%; }
+.help-neck { margin: 4px 0 8px; }
+.next { grid-template-columns: 1fr 150px; padding: 4px 10px 4px 14px; }
+.next-info { grid-auto-flow: column; justify-content: start; align-items: baseline; gap: 10px; }
+.next-name { font-size: 22px; }
+.next-svg { max-width: 150px; }
+.fsteps { gap: 2px; }
+.fsteps li { font-size: 14px; }
+.fsteps .dot { width: 22px; height: 22px; font-size: 12px; }
+.pat { display: flex; flex-wrap: wrap; gap: 2px 0; }

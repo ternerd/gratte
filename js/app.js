@@ -1,7 +1,7 @@
 import { SONGS, CATEGORIES, PATTERNS } from './songs.js';
 import { isNC, setGuitar, transposeChord, chordDifficulty, chordSVG, getShape, parseChord, chordHue, ALL_CHORDS, FINGER_COLORS, FINGER_NAMES, CHORD_RE } from './chords.js';
 import { audio, strum, arpeggio, click, tone, setInstrument, preloadSound, INSTRUMENTS } from './audio.js';
-import { openGuide } from './guide.js';
+import { openGuide, neckSVG, stepsHTML } from './guide.js';
 import { startTuner, stopTuner, tuningTargets, midiName, noteFr } from './tuner.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -46,11 +46,13 @@ function helpCard() {
   return `<section class="card help">
     <button class="x" data-act="hide-help" aria-label="Fermer">✕</button>
     <h3>Pas besoin de savoir lire une partition</h3>
-    <div class="help-row">${chordSVG('C', { size: 92 })}
+    <div class="help-neck">${neckSVG('C')}</div>
+    <div class="help-row">
       <ul>
-        <li><b class="dot" style="background:${FINGER_COLORS[1]}">1</b> rond coloré = pose ce doigt là (le chiffre dit quel doigt)</li>
-        <li><b class="o">○</b> corde jouée à vide &nbsp; <b class="xx">✕</b> ne pas la jouer</li>
-        <li>La corde la plus grosse est à <b>gauche</b>, comme quand tu regardes ta guitare de face.</li>
+        <li>Le manche est dessiné <b>comme tu le vois en baissant les yeux sur ta guitare</b> : la tête à gauche, la <b>corde la plus grosse en haut</b>, la plus fine en bas.</li>
+        <li><b class="dot" style="background:${FINGER_COLORS[1]}">1</b> rond coloré = pose ce doigt là, juste avant la barrette métallique. Le chiffre et la couleur disent quel doigt (voir en bas).</li>
+        <li><b class="o">○</b> corde jouée à vide (sans doigt) &nbsp; <b class="xx">✕</b> ne pas la jouer</li>
+        <li>« case 1 » = le premier espace en partant de la tête, « case 2 » le suivant, etc.</li>
         <li>Pendant le morceau, suis les flèches : <b class="ar">↓</b> gratter vers le bas, <b class="ar up">↑</b> vers le haut.</li>
       </ul></div>
     <div class="legend">${[1, 2, 3, 4].map((f) => `<span><b class="dot" style="background:${FINGER_COLORS[f]}">${f}</b>${FINGER_NAMES[f]}</span>`).join('')}</div>
@@ -171,16 +173,14 @@ function openPlayer(id, keepScroll = false) {
     <div class="p-sec"><span id="p-section">${esc(tl.bars[0]?.section || '')}</span><span id="p-bar">Mesure 1/${tl.bars.length}</span></div>
     <div class="stage">
       <div class="now" id="p-now">
-        <div class="now-name" id="p-now-name"></div>
+        <div class="now-top"><div class="now-name" id="p-now-name"></div><div class="now-help">👆 touche pour le guide complet</div></div>
         <div class="now-svg" id="p-now-svg"></div>
-        <div class="now-help">👆 comment le faire</div>
+        <div id="p-now-steps"></div>
         <div class="now-bar"><i id="p-now-fill"></i></div>
       </div>
       <div class="next">
-        <small>Ensuite</small>
-        <div class="next-name" id="p-next-name"></div>
-        <div id="p-next-svg"></div>
-        <div class="next-count" id="p-next-count"></div>
+        <div class="next-info"><small>Ensuite</small><div class="next-name" id="p-next-name"></div><div class="next-count" id="p-next-count"></div></div>
+        <div class="next-svg" id="p-next-svg"></div>
       </div>
     </div>
     <div class="lane ${tl.spb > 12 ? 'dense' : ''}" id="p-lane" style="--n:${tl.spb}">
@@ -219,7 +219,7 @@ function openPlayer(id, keepScroll = false) {
       ${song.capo ? `<p class="tip">📎 <b>Capo case ${song.capo}</b> : pince le capodastre juste derrière la case ${song.capo}. Les schémas comptent les cases à partir du capo. Pas de capo ? Joue sans : ce sera juste un peu plus grave.</p>` : ''}
       ${song.source ? `<p class="muted">Accords d’après <a href="${esc(song.source)}" target="_blank" rel="noopener">cette grille</a>${song.notes ? ' · ' + esc(song.notes) : ''}</p>` : ''}
       <h3>Les ${chords.length} accords du morceau <small>(touche-en un pour voir comment le faire)</small></h3>
-      <div class="grid">${chords.map((c) => `<button class="cc" data-chord="${esc(c)}"><b>${esc(c)}</b>${chordSVG(c, { size: 104 })}</button>`).join('')}</div>
+      <div class="grid">${chords.map((c) => `<button class="cc" data-chord="${esc(c)}"><b>${esc(c)}</b>${neckSVG(c, { compact: true })}</button>`).join('')}</div>
       <h3>Rythme de grattage</h3>
       <p class="pat">${[...song.pattern].map((s) => `<span class="${s}">${ARROW[s] || '·'}</span>`).join('')}</p>
       <p class="muted">↓ vers le bas · ↑ vers le haut · ● pouce sur la corde la plus grave de l’accord · rien = on laisse sonner (la main continue de bouger dans le vide).</p>
@@ -341,9 +341,10 @@ function showChordAt(slot, force) {
     $('#p-now-name').textContent = isNC(ev.chord) ? 'Pause' : ev.chord;
     player.querySelector('.now-help').style.visibility = isNC(ev.chord) ? 'hidden' : '';
     $('#p-now-name').style.setProperty('--h', chordHue(ev.chord));
-    $('#p-now-svg').innerHTML = chordSVG(ev.chord, { size: 190 });
+    $('#p-now-svg').innerHTML = neckSVG(ev.chord);
+    $('#p-now-steps').innerHTML = stepsHTML(ev.chord);
     $('#p-next-name').textContent = next ? (isNC(next.chord) ? 'Pause' : next.chord) : 'Fin';
-    $('#p-next-svg').innerHTML = next ? chordSVG(next.chord, { size: 92, showNames: false }) : '';
+    $('#p-next-svg').innerHTML = next ? neckSVG(next.chord, { compact: true }) : '';
     const now = $('#p-now');
     now.classList.remove('pulse'); void now.offsetWidth; now.classList.add('pulse');
     const bar = P.bars[ev.bar];
@@ -502,7 +503,7 @@ function renderChords(filter = '') {
     const n = $('#ch-q'); n.focus(); n.setSelectionRange(v.length, v.length);
   });
   view.querySelectorAll('.cc').forEach((b) => b.addEventListener('click', () => openGuide(b.dataset.chord)));
-  function card(c) { return `<button class="cc" data-chord="${esc(c)}"><b>${esc(c)}</b>${chordSVG(c, { size: 104 })}</button>`; }
+  function card(c) { return `<button class="cc" data-chord="${esc(c)}"><b>${esc(c)}</b>${neckSVG(c, { compact: true })}</button>`; }
 }
 
 // ——— Accordeur (façon GuitarTuna) + « Ma guitare » ———
