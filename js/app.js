@@ -1,7 +1,7 @@
 import { SONGS, CATEGORIES, PATTERNS } from './songs.js';
 import { isNC, setGuitar, transposeChord, chordDifficulty, chordSVG, getShape, parseChord, chordHue, ALL_CHORDS, FINGER_COLORS, FINGER_NAMES, CHORD_RE } from './chords.js';
 import { audio, strum, arpeggio, click, tone, setInstrument, preloadSound, INSTRUMENTS } from './audio.js';
-import { openGuide, neckSVG, stepsHTML } from './guide.js';
+import { openGuide, neckSVG, stepsHTML, handSVG } from './guide.js';
 import { startTuner, stopTuner, tuningTargets, midiName, noteFr } from './tuner.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -49,13 +49,13 @@ function helpCard() {
     <div class="help-neck">${neckSVG('C')}</div>
     <div class="help-row">
       <ul>
-        <li>Le manche est dessiné <b>comme tu le vois en baissant les yeux sur ta guitare</b> : la tête à gauche, la <b>corde la plus grosse en haut</b>, la plus fine en bas.</li>
+        <li>C’est <b>ta guitare comme tu la tiens</b>, vue d’en haut : la tête à gauche, la <b>corde la plus grosse en haut</b>. On compte les cordes depuis le haut : <b>1</b> = la plus grosse, <b>6</b> = la plus fine.</li>
         <li><b class="dot" style="background:${FINGER_COLORS[1]}">1</b> rond coloré = pose ce doigt là, juste avant la barrette métallique. Le chiffre et la couleur disent quel doigt (voir en bas).</li>
         <li><b class="o">○</b> corde jouée à vide (sans doigt) &nbsp; <b class="xx">✕</b> ne pas la jouer</li>
         <li>« case 1 » = le premier espace en partant de la tête, « case 2 » le suivant, etc.</li>
         <li>Pendant le morceau, suis les flèches : <b class="ar">↓</b> gratter vers le bas, <b class="ar up">↑</b> vers le haut.</li>
       </ul></div>
-    <div class="legend">${[1, 2, 3, 4].map((f) => `<span><b class="dot" style="background:${FINGER_COLORS[f]}">${f}</b>${FINGER_NAMES[f]}</span>`).join('')}</div>
+    <div class="legend hand-legend">${handSVG()}<div>${[1, 2, 3, 4].map((f) => `<span><b class="dot" style="background:${FINGER_COLORS[f]}">${f}</b>${FINGER_NAMES[f]}</span>`).join('')}</div></div>
   </section>`;
 }
 function installCard() {
